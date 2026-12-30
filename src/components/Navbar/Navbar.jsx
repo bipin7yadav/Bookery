@@ -1,4 +1,4 @@
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { AutoAwesome, Close, Search } from "@mui/icons-material";
 import { useAuth, useCart, useFilter, useWishList } from "contexts";
@@ -22,11 +22,42 @@ const Navbar = () => {
 	const [smartSearch, setSmartSearch] = useState(false);
 	const [smartResults, setSmartResults] = useState([]);
 	const [smartLoading, setSmartLoading] = useState(false);
+	const [cartBump, setCartBump] = useState(false);
+	const searchInputRef = useRef(null);
+	const prevCartCountRef = useRef(0);
 
 	useOutsideClick(drawerRef, () => setMobileNavOpen(false));
 
 	const totalCartItems = isAuth && cartItems?.length ? getCartItemsTotal(cartItems, "TOTAL_ITEMS") : 0;
 	const totalWishListItems = isAuth && wishListItems?.length ? wishListItems.length : 0;
+
+	// Cmd/Ctrl+K opens search; Esc closes search/drawer
+	useEffect(() => {
+		const onKeyDown = (e) => {
+			if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+				e.preventDefault();
+				setSearchOpen(true);
+				setTimeout(() => searchInputRef.current?.focus(), 60);
+			} else if (e.key === "Escape") {
+				setSearchOpen(false);
+				setMobileNavOpen(false);
+			}
+		};
+		document.addEventListener("keydown", onKeyDown);
+		return () => document.removeEventListener("keydown", onKeyDown);
+	}, []);
+
+	// Bump cart badge when item count changes
+	useEffect(() => {
+		if (prevCartCountRef.current !== totalCartItems && totalCartItems > 0) {
+			setCartBump(true);
+			const timer = setTimeout(() => setCartBump(false), 380);
+			prevCartCountRef.current = totalCartItems;
+			return () => clearTimeout(timer);
+		}
+		prevCartCountRef.current = totalCartItems;
+		return undefined;
+	}, [totalCartItems]);
 
 	const handleSearchSubmit = async (e) => {
 		e.preventDefault();
@@ -186,6 +217,7 @@ const Navbar = () => {
 					<form onSubmit={handleSearchSubmit} className="w-full max-w-xl px-1">
 						<div className="flex rounded-xl border border-surface-600 bg-surface-800 focus-within:ring-2 focus-within:ring-accent-500">
 							<input
+								ref={searchInputRef}
 								type="search"
 								placeholder={
 									smartSearch
@@ -253,7 +285,11 @@ const Navbar = () => {
 							<i className="fa-solid fa-cart-shopping text-lg" />
 						</Link>
 						{totalCartItems > 0 && (
-							<span className="absolute -right-1 -top-1 flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-surface-800 px-1.5 text-2xs font-semibold text-white">
+							<span
+								className={`absolute -right-1 -top-1 flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-surface-800 px-1.5 text-2xs font-semibold text-white ${
+									cartBump ? "animate-cart-bump" : ""
+								}`}
+							>
 								{totalCartItems > 9 ? "9+" : totalCartItems}
 							</span>
 						)}

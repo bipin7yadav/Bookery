@@ -9,5 +9,7 @@ export { compose } from "./filter-sort-utils/compose";
 export { getCartItemsTotal } from "./getCartItemsTotal";
 export { getSellingPrice } from "./getSellingPrice";
 export { getCartItemsData } from "./getCartItemsData";
+export { formatPrice } from "./formatPrice";
+export { getRecentlyViewed, addRecentlyViewed } from "./recentlyViewed";
 export { validateAddressData } from "./address-utils/validateAddressData";
 export { isSignupDataValid } from "./auth-utils/isSignupDataValid";

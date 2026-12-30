@@ -1,8 +1,9 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { AutoAwesome, Close, Send } from "@mui/icons-material";
 import { getAiRecommendations, postToCart } from "services";
 import { useAuth, useCart } from "contexts";
+import { formatPrice } from "utils";
 import { useToast } from "custom-hooks";
 import { Badge, Button, LoadingSpinner } from "components/ui";
 
@@ -25,6 +26,19 @@ const BookConcierge = () => {
 	const { cartState: { cartItems }, cartDispatch } = useCart();
 	const { showToast } = useToast();
 	const navigate = useNavigate();
+
+	useEffect(() => {
+		const handleOpen = () => setOpen(true);
+		const handleKey = (e) => {
+			if (e.key === "Escape") setOpen(false);
+		};
+		window.addEventListener("booknook:open-concierge", handleOpen);
+		document.addEventListener("keydown", handleKey);
+		return () => {
+			window.removeEventListener("booknook:open-concierge", handleOpen);
+			document.removeEventListener("keydown", handleKey);
+		};
+	}, []);
 
 	const handleSubmit = async (promptText) => {
 		const finalQuery = (promptText ?? query).trim();
@@ -85,11 +99,11 @@ const BookConcierge = () => {
 
 			{open && (
 				<div
-					className="fixed inset-0 z-50 flex items-end justify-end bg-surface-900/50 sm:items-center sm:p-4"
+					className="fixed inset-0 z-50 flex items-end justify-end bg-surface-900/50 animate-fade-in sm:items-center sm:p-4"
 					onClick={() => setOpen(false)}
 				>
 					<div
-						className="flex max-h-[85vh] w-full flex-col overflow-hidden rounded-t-2xl border border-surface-200 bg-white shadow-large sm:max-w-lg sm:rounded-2xl"
+						className="flex max-h-[85vh] w-full flex-col overflow-hidden rounded-t-2xl border border-surface-200 bg-white shadow-large animate-scale-in sm:max-w-lg sm:rounded-2xl"
 						onClick={(e) => e.stopPropagation()}
 					>
 						<div className="flex items-center justify-between border-b border-surface-100 bg-surface-900 px-5 py-4 text-white">
@@ -189,7 +203,7 @@ const BookConcierge = () => {
 														</div>
 														<div className="mt-2 flex items-center justify-between gap-2">
 															<span className="text-sm font-semibold text-surface-900">
-																₹ {book.discountPrice}
+																{formatPrice(book.discountPrice)}
 															</span>
 															<Button
 																size="sm"

@@ -31,3 +31,5 @@ export { CouponOptionsModal } from "./CouponOptionsModal";
 export { OrderItem } from "./OrderItem";
 export { AccountOptions } from "./AccountOptions/AccountOptions";
 export { BookConcierge } from "./BookConcierge/BookConcierge";
+export { BookCard } from "./BookCard/BookCard";
+export { QuickViewModal } from "./QuickViewModal/QuickViewModal";

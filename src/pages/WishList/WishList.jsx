@@ -5,7 +5,7 @@ import { WishListItem } from "components";
 import { useAuth, useCart, useWishList } from "contexts";
 import { moveAllWishlistToCart } from "services";
 import { useDocumentTitle, useToast } from "custom-hooks";
-import { LoadingSpinner, EmptyState, Button } from "components/ui";
+import { ProductGridSkeleton, EmptyState, Button, Skeleton } from "components/ui";
 
 const WishList = () => {
 	const {
@@ -53,8 +53,11 @@ const WishList = () => {
 
 	if (loading) {
 		return (
-			<main className="main-content page-section flex min-h-[40vh] items-center justify-center">
-				<LoadingSpinner size="lg" />
+			<main className="main-content page-section">
+				<div className="page-container">
+					<Skeleton className="mb-8 h-8 w-44" />
+					<ProductGridSkeleton count={4} className="lg:grid-cols-4" />
+				</div>
 			</main>
 		);
 	}

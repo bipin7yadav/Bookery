@@ -6,7 +6,7 @@ import { useAuth, useCart } from "contexts/";
 import { clearCartItems } from "services";
 import { getCartItemsTotal } from "utils";
 import { useDocumentTitle, useToast } from "custom-hooks";
-import { LoadingSpinner, EmptyState, Button } from "components/ui";
+import { CartItemSkeleton, EmptyState, Button, Skeleton } from "components/ui";
 
 const Cart = () => {
 	const {
@@ -47,8 +47,17 @@ const Cart = () => {
 
 	if (loading) {
 		return (
-			<main className="main-content page-section flex min-h-[40vh] items-center justify-center">
-				<LoadingSpinner size="lg" />
+			<main className="main-content page-section">
+				<div className="page-container mx-auto max-w-6xl">
+					<Skeleton className="mb-8 h-8 w-40" />
+					<div className="grid gap-6 lg:grid-cols-3 lg:gap-8">
+						<div className="space-y-4 lg:col-span-2">
+							<CartItemSkeleton />
+							<CartItemSkeleton />
+						</div>
+						<Skeleton className="h-72 w-full rounded-2xl" />
+					</div>
+				</div>
 			</main>
 		);
 	}
