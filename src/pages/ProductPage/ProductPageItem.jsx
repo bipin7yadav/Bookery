@@ -1,9 +1,16 @@
 import React, { useState, useEffect } from "react";
-import { useNavigate, useParams } from "react-router-dom";
-import { ShoppingCart } from "@mui/icons-material";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import { AutoAwesome, ShoppingCart } from "@mui/icons-material";
 import { useCart, useAuth, useWishList, useProduct } from "contexts";
 import { getSellingPrice } from "utils/";
-import { postToCart, postToWishList, deleteProductInWishList, getProductItem } from "services";
+import {
+	postToCart,
+	postToWishList,
+	deleteProductInWishList,
+	getProductItem,
+	getProductInsights,
+	getSimilarProducts,
+} from "services";
 import { useDocumentTitle, useToast } from "custom-hooks";
 import { Button, Badge, LoadingSpinner } from "components/ui";
 
@@ -16,10 +23,16 @@ const ProductPageItem = () => {
 	const { showToast } = useToast();
 	const navigate = useNavigate();
 	const [loadingAction, setLoadingAction] = useState(false);
+	const [insights, setInsights] = useState(null);
+	const [insightsLoading, setInsightsLoading] = useState(false);
+	const [similarBooks, setSimilarBooks] = useState([]);
 	const { setDocumentTitle } = useDocumentTitle();
 
 	useEffect(() => {
 		setDocumentTitle("Booknook | Product");
+		setInsights(null);
+		setSimilarBooks([]);
+		setInsightsLoading(true);
 		productDispatch({ type: "SET_PRODUCT_ITEM_MESSAGES", payload: { productItemMessages: { loading: true, error: null } } });
 		getProductItem(productId)
 			.then(({ data: { product } }) => {
@@ -32,6 +45,19 @@ const ProductPageItem = () => {
 					payload: { productItemMessages: { loading: false, error: "Could not load product." } },
 				});
 			});
+
+		getProductInsights(productId)
+			.then(({ data }) => {
+				if (data?.insights) setInsights(data.insights);
+			})
+			.catch(() => {})
+			.finally(() => setInsightsLoading(false));
+
+		getSimilarProducts(productId, 4)
+			.then(({ data: { products } }) => {
+				if (Array.isArray(products)) setSimilarBooks(products);
+			})
+			.catch(() => {});
 	}, [productId]);
 
 	const bookInCart = cartItems?.find((item) => item._id == productId);
@@ -202,8 +228,75 @@ const ProductPageItem = () => {
 									<ShoppingCart className="ml-2" fontSize="small" />
 								</Button>
 							</div>
+
+							<section className="mt-8 rounded-2xl border border-surface-200 bg-surface-50 p-5">
+								<div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-surface-700">
+									<AutoAwesome fontSize="small" className="text-surface-700" />
+									AI Book Brief
+								</div>
+								{insightsLoading ? (
+									<p className="text-sm text-surface-500">Generating brief...</p>
+								) : insights ? (
+									<div className="space-y-3 text-sm text-surface-600">
+										<p className="leading-relaxed">{insights.summary}</p>
+										{insights.bestFor?.length > 0 && (
+											<div>
+												<p className="mb-1 text-xs font-semibold text-surface-700">Best for</p>
+												<ul className="list-inside list-disc space-y-0.5 text-xs text-surface-600">
+													{insights.bestFor.map((item) => (
+														<li key={item}>{item}</li>
+													))}
+												</ul>
+											</div>
+										)}
+										{insights.themes?.length > 0 && (
+											<div className="flex flex-wrap gap-1.5">
+												{insights.themes.map((theme) => (
+													<Badge key={theme} variant="default">{theme}</Badge>
+												))}
+											</div>
+										)}
+									</div>
+								) : (
+									<p className="text-sm text-surface-500">Brief unavailable right now.</p>
+								)}
+							</section>
 						</div>
 					</div>
+
+					{similarBooks.length > 0 && (
+						<section className="mt-12 sm:mt-16">
+							<h2 className="mb-6 text-lg font-semibold text-surface-900 sm:text-xl">
+								Readers Also Enjoyed
+							</h2>
+							<div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-6">
+								{similarBooks.map((book) => (
+									<Link
+										to={`/products/${book._id}`}
+										key={book._id}
+										className="group block overflow-hidden rounded-2xl border border-surface-200 bg-white shadow-card transition-all duration-200 hover:border-surface-300 hover:shadow-cardHover"
+									>
+										<div className="aspect-[3/4] overflow-hidden bg-surface-100">
+											<img
+												src={book.coverImg}
+												alt={book.title}
+												className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+											/>
+										</div>
+										<div className="p-4">
+											<p className="line-clamp-2 text-sm font-medium text-surface-900">
+												{book.title}
+											</p>
+											<p className="mt-1 text-xs text-surface-500">{book.author}</p>
+											<p className="mt-1.5 text-sm font-semibold text-surface-900">
+												₹ {book.discountPrice}
+											</p>
+										</div>
+									</Link>
+								))}
+							</div>
+						</section>
+					)}
 				</div>
 			</div>
 		</main>

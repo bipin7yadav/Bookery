@@ -1,8 +1,8 @@
-import axios from "axios";
+import { api } from "../api";
 
 const getAllAddresses = (authToken) =>
-	axios.get(`${process.env.REACT_APP_API_URL}/users/addresses`, {
-		headers: { authorization: authToken },
+	api.get("/users/addresses", {
+		headers: authToken ? { Authorization: `Bearer ${authToken}` } : undefined,
 	});
 
 export { getAllAddresses };

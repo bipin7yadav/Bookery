@@ -1,11 +1,11 @@
 import "./index.css";
-import { Navbar, Footer } from "./components";
+import { Navbar, Footer, BookConcierge } from "./components";
 import { Routes } from "./routes/WebsiteRoutes";
 import { useAuth } from "contexts";
 import { useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import axios from "axios";
 import { Button } from "./components/ui";
+import { setUnauthorizedHandler } from "services/api";
 
 function App() {
 	const location = useLocation();
@@ -13,16 +13,10 @@ function App() {
 	const navigate = useNavigate();
 
 	useEffect(() => {
-		axios.interceptors.response.use(
-			(response) => response,
-			(error) => {
-				if (error?.response?.status === 401) {
-					logoutUser();
-					navigate("/login");
-				}
-				return Promise.reject(error);
-			}
-		);
+		return setUnauthorizedHandler(() => {
+			logoutUser();
+			navigate("/login");
+		});
 	}, [logoutUser, navigate]);
 
 	useEffect(() => {
@@ -41,6 +35,7 @@ function App() {
 			>
 				<i className="fas fa-arrow-up text-surface-600" />
 			</Button>
+			<BookConcierge />
 			<Navbar />
 			<div className="flex flex-1 flex-col">
 				<Routes />

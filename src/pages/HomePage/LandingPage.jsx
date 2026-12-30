@@ -1,10 +1,11 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { AutoAwesome } from "@mui/icons-material";
 import { Header } from "components/Header/Header";
-import { useProduct } from "contexts";
+import { useAuth, useProduct } from "contexts";
+import { getPersonalizedPicks } from "services";
 import { useDocumentTitle } from "custom-hooks";
 import { Button, LoadingSpinner } from "components/ui";
-import loadingImage from "assets/images/loader.svg";
 
 const LandingPage = () => {
 	const {
@@ -13,11 +14,27 @@ const LandingPage = () => {
 		categories = [],
 		categoriesMessages: { loading, error } = {},
 	} = useProduct();
+	const { authState: { isAuth } = {} } = useAuth();
+	const [forYou, setForYou] = useState({ picks: [], basedOn: "" });
 	const { setDocumentTitle } = useDocumentTitle();
 
 	useEffect(() => {
 		setDocumentTitle("Booknook | Home");
 	}, [setDocumentTitle]);
+
+	useEffect(() => {
+		if (!isAuth) {
+			setForYou({ picks: [], basedOn: "" });
+			return;
+		}
+		getPersonalizedPicks(4)
+			.then(({ data }) => {
+				if (Array.isArray(data?.picks)) {
+					setForYou({ picks: data.picks, basedOn: data.basedOn || "" });
+				}
+			})
+			.catch(() => {});
+	}, [isAuth]);
 
 	const categoryMapping = categories.map(
 		({ categoryImage, categoryName, _id }) => (
@@ -129,6 +146,44 @@ const LandingPage = () => {
 							</Button>
 						</div>
 					</section>
+
+					{isAuth && forYou.picks.length > 0 && (
+						<section className="mt-12 sm:mt-20" id="picked-for-you">
+							<div className="flex flex-col items-center">
+								<div className="flex items-center gap-2">
+									<AutoAwesome fontSize="small" className="text-surface-700" />
+									<h2 className="text-center text-lg font-semibold text-surface-900 sm:text-xl">
+										Picked for You
+									</h2>
+								</div>
+								<p className="mt-2 text-center text-sm text-surface-600 px-2">
+									Recommended based on {forYou.basedOn || "your activity"}.
+								</p>
+							</div>
+							<div className="mt-6 grid grid-cols-2 gap-3 sm:mt-8 sm:grid-cols-3 sm:gap-6 lg:grid-cols-4">
+								{forYou.picks.map(({ book, reason }) => (
+									<Link
+										to={`/products/${book._id}`}
+										key={book._id}
+										className="group block overflow-hidden rounded-2xl border border-surface-200 bg-white shadow-card transition-all duration-200 hover:border-surface-300 hover:shadow-cardHover"
+									>
+										<div className="aspect-[3/4] overflow-hidden bg-surface-100">
+											<img
+												src={book.coverImg}
+												alt={book.title}
+												className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+											/>
+										</div>
+										<div className="p-4">
+											<p className="line-clamp-2 font-medium text-surface-900">{book.title}</p>
+											<p className="mt-1 text-xs text-surface-500">{book.author}</p>
+											<p className="mt-2 line-clamp-2 text-2xs text-surface-600">{reason}</p>
+										</div>
+									</Link>
+								))}
+							</div>
+						</section>
+					)}
 				</div>
 			</main>
 		</>

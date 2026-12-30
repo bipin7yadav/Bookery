@@ -1,10 +1,10 @@
-import axios from "axios";
+import { api } from "../api";
 
 const updateProductInCart = async (productId, token, type) =>
-	axios.post(
-		`${process.env.REACT_APP_API_URL}/users/cart/${productId}`,
+	api.post(
+		`/users/cart/${productId}`,
 		{ action: { type } },
-		{ headers: { authorization: token } }
+		{ headers: token ? { Authorization: `Bearer ${token}` } : undefined }
 	);
 
 export { updateProductInCart };

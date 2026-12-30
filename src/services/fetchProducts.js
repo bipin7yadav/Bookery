@@ -1,10 +1,10 @@
-import axios from "axios";
+import { api } from "./api";
 
 export const fetchProducts = async (productDispatch) => {
 	try {
 		const {
 			data: { products },
-		} = await axios.get(`${process.env.REACT_APP_API_URL}/products`);
+		} = await api.get("/products");
 
 		productDispatch({
 			type: "INIT_PRODUCTS_SUCCESS",

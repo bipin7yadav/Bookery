@@ -1,7 +1,7 @@
-import axios from "axios";
+import { api } from "../api";
 
 const initiateLogin = (formData) =>
-	axios.post(`${process.env.REACT_APP_API_URL}/auth/login`, {
+	api.post("/auth/login", {
 		data: { ...formData },
 	});
 
