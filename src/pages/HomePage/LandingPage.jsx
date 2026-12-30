@@ -1,11 +1,12 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { AutoAwesome } from "@mui/icons-material";
-import { Header } from "components/Header/Header";
+import { BookCard, Header } from "components";
 import { useAuth, useProduct } from "contexts";
 import { getPersonalizedPicks } from "services";
+import { getRecentlyViewed } from "utils";
 import { useDocumentTitle } from "custom-hooks";
-import { Button, LoadingSpinner } from "components/ui";
+import { Button, ProductGridSkeleton, Skeleton } from "components/ui";
 
 const LandingPage = () => {
 	const {
@@ -36,80 +37,69 @@ const LandingPage = () => {
 			.catch(() => {});
 	}, [isAuth]);
 
-	const categoryMapping = categories.map(
-		({ categoryImage, categoryName, _id }) => (
-			<Link
-				to="/products"
-				state={categoryName}
-				key={_id}
-				className="group block overflow-hidden rounded-2xl border border-surface-200 bg-white shadow-card transition-all duration-200 hover:shadow-cardHover hover:border-surface-300"
-			>
-				<div className="relative aspect-[4/3] overflow-hidden bg-surface-100">
-					<img
-						src={categoryImage}
-						alt={`${categoryName}`}
-						className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-					/>
-					{categoryName === "Non-Fiction" && (
-						<span className="absolute right-3 top-3 rounded-lg bg-surface-800 px-2.5 py-1 text-2xs font-medium text-white">
-							Hot Sale
-						</span>
-					)}
-				</div>
-				<div className="p-5">
-					<h4 className="font-semibold text-surface-900">{categoryName}</h4>
-				</div>
-			</Link>
-		)
-	);
+	const recentlyViewedBooks = useMemo(() => {
+		if (!products.length) return [];
+		const byId = new Map(products.map((p) => [p._id, p]));
+		return getRecentlyViewed()
+			.map((id) => byId.get(id))
+			.filter(Boolean)
+			.slice(0, 4);
+	}, [products]);
 
-	const sampleProducts = products?.slice(0, 4) || [];
-	const sampleProductsMapping = sampleProducts.map(
-		({ _id, title, author, coverImg }) => (
-			<Link
-				to={`/products/${_id}`}
-				key={_id}
-				className="group block overflow-hidden rounded-2xl border border-surface-200 bg-white shadow-card transition-all duration-200 hover:shadow-cardHover hover:border-surface-300"
-			>
-				<div className="aspect-[3/4] overflow-hidden bg-surface-100">
-					<img
-						src={coverImg}
-						alt={title}
-						className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-					/>
-				</div>
-				<div className="p-5">
-					<p className="font-medium text-surface-900 line-clamp-2">{title}</p>
-					<p className="mt-1 text-sm text-surface-500">{author}</p>
-				</div>
-			</Link>
-		)
-	);
+	const sampleProducts = products.slice(0, 4);
 
 	return (
 		<>
 			<Header />
 			<main className="page-section">
 				<div className="page-container">
-					<h2 className="text-center text-xl font-semibold text-surface-900 sm:text-2xl lg:text-3xl px-2">
-						Now, get your books delivered within 24 hours to your doorstep!
-					</h2>
-
-					<section className="mt-10 sm:mt-16" id="categories">
-						<h2 className="text-center text-lg font-semibold text-surface-900 sm:text-xl">
+					<section id="categories">
+						<h2 className="text-center text-xl font-semibold text-surface-900 sm:text-2xl">
 							Popular Genres
 						</h2>
 						<p className="mt-2 text-center text-sm text-surface-600 px-2">
-							Check out the popular genres we have to offer!
+							Explore curated shelves across every mood and genre.
 						</p>
 						<div className="mt-6 sm:mt-8">
 							{loading ? (
-								<LoadingSpinner className="py-12" />
+								<div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
+									{Array.from({ length: 6 }).map((_, i) => (
+										<Skeleton key={i} className="aspect-[4/3] w-full rounded-2xl" />
+									))}
+								</div>
 							) : error ? (
 								<p className="text-center text-error">{error}</p>
 							) : (
 								<div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
-									{categoryMapping}
+									{categories.map(({ categoryImage, categoryName, _id }, idx) => (
+										<Link
+											to="/products"
+											state={categoryName}
+											key={_id}
+											style={{ animationDelay: `${idx * 45}ms` }}
+											className="group block overflow-hidden rounded-2xl border border-surface-200 bg-white shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:border-surface-300 hover:shadow-cardHover animate-fade-in-up"
+										>
+											<div className="relative aspect-[4/3] overflow-hidden bg-surface-100">
+												<img
+													src={categoryImage}
+													alt={categoryName}
+													loading="lazy"
+													className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+												/>
+												{categoryName === "Non-Fiction" && (
+													<span className="absolute right-3 top-3 rounded-lg bg-surface-900 px-2.5 py-1 text-2xs font-medium text-white">
+														Hot Sale
+													</span>
+												)}
+											</div>
+											<div className="flex items-center justify-between p-4 sm:p-5">
+												<h3 className="font-semibold text-surface-900">
+													{categoryName}
+												</h3>
+												<i className="fas fa-arrow-right text-xs text-surface-400 transition-transform group-hover:translate-x-1 group-hover:text-surface-700" />
+											</div>
+										</Link>
+									))}
 								</div>
 							)}
 						</div>
@@ -121,21 +111,29 @@ const LandingPage = () => {
 						</div>
 					</section>
 
-					<section className="mt-12 sm:mt-20" id="top-picks">
-						<h2 className="text-center text-lg font-semibold text-surface-900 sm:text-xl">
+					<section className="mt-14 sm:mt-20" id="top-picks">
+						<h2 className="text-center text-xl font-semibold text-surface-900 sm:text-2xl">
 							Top Picks
 						</h2>
 						<p className="mt-2 text-center text-sm text-surface-600 px-2">
-							Find out what books are loved by all!
+							Reader favorites loved across our bookstore.
 						</p>
 						<div className="mt-6 sm:mt-8">
 							{productLoading ? (
-								<LoadingSpinner className="py-12" />
+								<ProductGridSkeleton count={4} className="lg:grid-cols-4" />
 							) : productError ? (
 								<p className="text-center text-error">{productError}</p>
 							) : (
-								<div className="grid grid-cols-2 gap-3 sm:gap-6 sm:grid-cols-3 lg:grid-cols-4">
-									{sampleProductsMapping}
+								<div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-6 lg:grid-cols-4">
+									{sampleProducts.map((book, idx) => (
+										<BookCard
+											key={book._id}
+											book={book}
+											variant="compact"
+											style={{ animationDelay: `${idx * 50}ms` }}
+											className="animate-fade-in-up"
+										/>
+									))}
 								</div>
 							)}
 						</div>
@@ -148,11 +146,11 @@ const LandingPage = () => {
 					</section>
 
 					{isAuth && forYou.picks.length > 0 && (
-						<section className="mt-12 sm:mt-20" id="picked-for-you">
+						<section className="mt-14 sm:mt-20" id="picked-for-you">
 							<div className="flex flex-col items-center">
 								<div className="flex items-center gap-2">
 									<AutoAwesome fontSize="small" className="text-surface-700" />
-									<h2 className="text-center text-lg font-semibold text-surface-900 sm:text-xl">
+									<h2 className="text-center text-xl font-semibold text-surface-900 sm:text-2xl">
 										Picked for You
 									</h2>
 								</div>
@@ -161,25 +159,31 @@ const LandingPage = () => {
 								</p>
 							</div>
 							<div className="mt-6 grid grid-cols-2 gap-3 sm:mt-8 sm:grid-cols-3 sm:gap-6 lg:grid-cols-4">
-								{forYou.picks.map(({ book, reason }) => (
-									<Link
-										to={`/products/${book._id}`}
+								{forYou.picks.map(({ book, reason }, idx) => (
+									<BookCard
 										key={book._id}
-										className="group block overflow-hidden rounded-2xl border border-surface-200 bg-white shadow-card transition-all duration-200 hover:border-surface-300 hover:shadow-cardHover"
-									>
-										<div className="aspect-[3/4] overflow-hidden bg-surface-100">
-											<img
-												src={book.coverImg}
-												alt={book.title}
-												className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-											/>
-										</div>
-										<div className="p-4">
-											<p className="line-clamp-2 font-medium text-surface-900">{book.title}</p>
-											<p className="mt-1 text-xs text-surface-500">{book.author}</p>
-											<p className="mt-2 line-clamp-2 text-2xs text-surface-600">{reason}</p>
-										</div>
-									</Link>
+										book={book}
+										variant="compact"
+										subtitle={reason}
+										style={{ animationDelay: `${idx * 50}ms` }}
+										className="animate-fade-in-up"
+									/>
+								))}
+							</div>
+						</section>
+					)}
+
+					{recentlyViewedBooks.length > 0 && (
+						<section className="mt-14 sm:mt-20" id="recently-viewed">
+							<h2 className="text-center text-xl font-semibold text-surface-900 sm:text-2xl">
+								Recently Viewed
+							</h2>
+							<p className="mt-2 text-center text-sm text-surface-600 px-2">
+								Pick up right where you left off.
+							</p>
+							<div className="mt-6 grid grid-cols-2 gap-3 sm:mt-8 sm:grid-cols-3 sm:gap-6 lg:grid-cols-4">
+								{recentlyViewedBooks.map((book) => (
+									<BookCard key={book._id} book={book} variant="compact" />
 								))}
 							</div>
 						</section>

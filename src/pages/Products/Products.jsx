@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
+import { Close } from "@mui/icons-material";
 import { useProduct, useFilter } from "contexts/";
-import { Filters, ProductList } from "components/";
+import { Filters, ProductList, QuickViewModal } from "components/";
 import { useDocumentTitle, useMedia } from "custom-hooks";
-import { LoadingSpinner } from "components/ui";
+import { ProductGridSkeleton } from "components/ui";
 
 const Products = () => {
 	const {
@@ -11,8 +12,9 @@ const Products = () => {
 		productsMessages: { error, loading },
 	} = useProduct();
 	const location = useLocation();
-	const { filterDispatch } = useFilter();
+	const { filterState, filterDispatch } = useFilter();
 	const [showFilterDrawer, setShowFilterDrawer] = useState(false);
+	const [quickViewBook, setQuickViewBook] = useState(null);
 	const isDesktop = useMedia("(min-width: 641px)");
 
 	const { setDocumentTitle } = useDocumentTitle();
@@ -42,11 +44,56 @@ const Products = () => {
 		}
 	}, [showFilterDrawer, isDesktop]);
 
+	// Build active filter chips for quick removal
+	const chips = [];
+	if (filterState.searchText?.trim()) {
+		chips.push({
+			key: "search",
+			label: `Search: "${filterState.searchText.trim()}"`,
+			onRemove: () => filterDispatch({ filterType: "SET_SEARCH_TEXT", filterPayload: "" }),
+		});
+	}
+	Object.entries(filterState.genres || {}).forEach(([genre, active]) => {
+		if (active) {
+			chips.push({
+				key: `genre-${genre}`,
+				label: genre,
+				onRemove: () => filterDispatch({ filterType: "FILTER_BY_GENRE", filterPayload: genre }),
+			});
+		}
+	});
+	Object.entries(filterState.bookType || {}).forEach(([type, active]) => {
+		if (active) {
+			chips.push({
+				key: `type-${type}`,
+				label: type,
+				onRemove: () => filterDispatch({ filterType: "FILTER_BY_BOOK_TYPE", filterPayload: type }),
+			});
+		}
+	});
+	if (filterState.ratingsMoreThan > 0) {
+		chips.push({
+			key: "rating",
+			label: `${filterState.ratingsMoreThan}★ & above`,
+			onRemove: () => filterDispatch({ filterType: "FILTER_BY_RATINGS", filterPayload: 0 }),
+		});
+	}
+	if (filterState.price < 1000) {
+		chips.push({
+			key: "price",
+			label: `Under ₹${filterState.price}`,
+			onRemove: () => filterDispatch({ filterType: "FILTER_BY_PRICE", filterPayload: 1000 }),
+		});
+	}
+
 	return (
 		<main className="main-content page-section">
 			<div className="page-container">
 				{loading ? (
-					<LoadingSpinner className="min-h-[40vh]" />
+					<div className="space-y-6">
+						<div className="h-7 w-40 skeleton rounded-lg" />
+						<ProductGridSkeleton count={8} />
+					</div>
 				) : error ? (
 					<p className="py-12 text-center text-error">{error}</p>
 				) : (
@@ -55,10 +102,10 @@ const Products = () => {
 							handleChangeShowFilterDrawer={setShowFilterDrawer}
 							showFilterDrawer={showFilterDrawer}
 						/>
-						<div className="flex-1">
-							<div className="mb-6 flex items-center justify-between">
-								<h1 className="text-xl font-semibold text-surface-900">
-									Products
+						<div className="min-w-0 flex-1">
+							<div className="mb-4 flex items-center justify-between gap-3">
+								<h1 className="text-xl font-semibold text-surface-900 sm:text-2xl">
+									Explore Books
 								</h1>
 								{!isDesktop && (
 									<button
@@ -68,14 +115,45 @@ const Products = () => {
 									>
 										<i className="fa-solid fa-sliders text-surface-500" />
 										Filters
+										{chips.length > 0 && (
+											<span className="rounded-full bg-surface-900 px-1.5 py-0.5 text-2xs font-semibold text-white">
+												{chips.length}
+											</span>
+										)}
 									</button>
 								)}
 							</div>
-							<ProductList products={products} />
+
+							{chips.length > 0 && (
+								<div className="mb-5 flex flex-wrap items-center gap-2 animate-fade-in">
+									{chips.map((chip) => (
+										<button
+											key={chip.key}
+											type="button"
+											onClick={chip.onRemove}
+											className="inline-flex items-center gap-1 rounded-full border border-surface-200 bg-white px-3 py-1 text-xs font-medium text-surface-700 shadow-soft transition-colors hover:border-surface-400 hover:bg-surface-50"
+										>
+											{chip.label}
+											<Close style={{ fontSize: 13 }} className="text-surface-400" />
+										</button>
+									))}
+									<button
+										type="button"
+										onClick={() => filterDispatch({ filterType: "CLEAR_FILTERS" })}
+										className="px-2 py-1 text-xs font-semibold text-accent-600 hover:underline"
+									>
+										Clear all
+									</button>
+								</div>
+							)}
+
+							<ProductList products={products} onQuickView={setQuickViewBook} />
 						</div>
 					</div>
 				)}
 			</div>
+
+			<QuickViewModal book={quickViewBook} onClose={() => setQuickViewBook(null)} />
 		</main>
 	);
 };

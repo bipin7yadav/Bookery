@@ -72,6 +72,9 @@ const filterReducerFunction = (
 
 		case filterActions.SET_SEARCH_TEXT:
 			return { ...prevFilterState, searchText: filterPayload };
+
+		default:
+			return prevFilterState;
 	}
 };
 

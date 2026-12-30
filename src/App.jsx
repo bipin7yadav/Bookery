@@ -2,7 +2,7 @@ import "./index.css";
 import { Navbar, Footer, BookConcierge } from "./components";
 import { Routes } from "./routes/WebsiteRoutes";
 import { useAuth } from "contexts";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Button } from "./components/ui";
 import { setUnauthorizedHandler } from "services/api";
@@ -11,6 +11,7 @@ function App() {
 	const location = useLocation();
 	const { logoutUser } = useAuth();
 	const navigate = useNavigate();
+	const [showScrollTop, setShowScrollTop] = useState(false);
 
 	useEffect(() => {
 		return setUnauthorizedHandler(() => {
@@ -23,14 +24,23 @@ function App() {
 		window.scrollTo(0, 0);
 	}, [location.pathname]);
 
+	useEffect(() => {
+		const onScroll = () => setShowScrollTop(window.scrollY > 300);
+		window.addEventListener("scroll", onScroll, { passive: true });
+		return () => window.removeEventListener("scroll", onScroll);
+	}, []);
+
 	return (
 		<div className="flex min-h-screen flex-col bg-surface-50">
 			<Button
 				variant="secondary"
 				size="icon"
-				className="fixed bottom-6 right-4 z-10 rounded-full shadow-medium hover:bg-surface-200 sm:bottom-6 sm:right-6 min-h-[44px] min-w-[44px]"
-				style={{ paddingBottom: "env(safe-area-inset-bottom)", paddingRight: "max(env(safe-area-inset-right), 1rem)" }}
-				onClick={() => window.scrollTo(0, 0)}
+				className={`fixed bottom-6 right-4 z-30 min-h-[44px] min-w-[44px] rounded-full shadow-medium transition-all duration-200 hover:bg-surface-200 sm:bottom-6 sm:right-6 ${
+					showScrollTop
+						? "translate-y-0 opacity-100"
+						: "pointer-events-none translate-y-3 opacity-0"
+				}`}
+				onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
 				aria-label="Scroll to top"
 			>
 				<i className="fas fa-arrow-up text-surface-600" />

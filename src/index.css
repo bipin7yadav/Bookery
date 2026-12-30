@@ -8,6 +8,7 @@
 @layer base {
 	html {
 		@apply antialiased;
+		scroll-behavior: smooth;
 		overflow-x: hidden;
 	}
 	body {
@@ -15,32 +16,49 @@
 		overflow-x: hidden;
 		min-width: 0;
 	}
-	/* Prevent flex/grid children from overflowing on small screens */
-	img, video {
+	img,
+	video {
 		max-width: 100%;
 		height: auto;
 	}
-	/* Focus ring for accessibility */
 	*:focus-visible {
 		@apply outline-none ring-2 ring-accent-500 ring-offset-2;
 	}
 }
 
 @layer components {
-	/* Page layout – consistent max-width and padding, responsive */
 	.page-container {
 		@apply mx-auto w-full max-w-7xl px-3 sm:px-6 lg:px-8;
 	}
 	.page-section {
 		@apply py-6 sm:py-10 lg:py-16;
 	}
-	/* Content area below navbar */
 	.main-content {
 		@apply min-h-[calc(100vh-theme(spacing.16))];
 	}
+	.skeleton {
+		@apply animate-shimmer rounded-lg bg-surface-200;
+		background-image: linear-gradient(
+			90deg,
+			rgba(229, 229, 229, 0.9) 25%,
+			rgba(245, 245, 245, 1) 50%,
+			rgba(229, 229, 229, 0.9) 75%
+		);
+		background-size: 200% 100%;
+	}
 }
 
-/* Toast overrides for design system */
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.01ms !important;
+		scroll-behavior: auto !important;
+	}
+}
+
 .Toastify__toast {
 	@apply rounded-xl shadow-medium font-sans;
 }

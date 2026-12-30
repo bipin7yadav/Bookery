@@ -1,22 +1,63 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { DeleteOutline } from "@mui/icons-material";
 import { CartList, CartSummary } from "components";
-import { useCart } from "contexts/";
-import { useDocumentTitle } from "custom-hooks";
-import { LoadingSpinner, EmptyState, Button } from "components/ui";
+import { useAuth, useCart } from "contexts/";
+import { clearCartItems } from "services";
+import { getCartItemsTotal } from "utils";
+import { useDocumentTitle, useToast } from "custom-hooks";
+import { CartItemSkeleton, EmptyState, Button, Skeleton } from "components/ui";
 
 const Cart = () => {
-	const { cartState: { cartItems, loading, error } } = useCart();
+	const {
+		cartState: { cartItems, loading, error },
+		cartDispatch,
+	} = useCart();
+	const { authState: { token } } = useAuth();
+	const { showToast } = useToast();
 	const { setDocumentTitle } = useDocumentTitle();
+	const [clearing, setClearing] = useState(false);
+
+	const totalCount = cartItems?.length
+		? getCartItemsTotal(cartItems, "TOTAL_ITEMS")
+		: 0;
 
 	useEffect(() => {
-		setDocumentTitle("Booknook | Cart");
-	}, [setDocumentTitle]);
+		setDocumentTitle(totalCount > 0 ? `Booknook | Cart (${totalCount})` : "Booknook | Cart");
+	}, [setDocumentTitle, totalCount]);
+
+	const handleClearCart = async () => {
+		if (!cartItems?.length || clearing) return;
+		setClearing(true);
+		try {
+			const {
+				data: { cart },
+			} = await clearCartItems(token);
+			cartDispatch({
+				type: "INIT_CART_ITEMS",
+				payload: { cartItems: cart, error: null, loading: false },
+			});
+			showToast("Cart cleared", "success");
+		} catch {
+			showToast("Could not clear cart. Please try again.", "error");
+		} finally {
+			setClearing(false);
+		}
+	};
 
 	if (loading) {
 		return (
-			<main className="main-content page-section flex min-h-[40vh] items-center justify-center">
-				<LoadingSpinner />
+			<main className="main-content page-section">
+				<div className="page-container mx-auto max-w-6xl">
+					<Skeleton className="mb-8 h-8 w-40" />
+					<div className="grid gap-6 lg:grid-cols-3 lg:gap-8">
+						<div className="space-y-4 lg:col-span-2">
+							<CartItemSkeleton />
+							<CartItemSkeleton />
+						</div>
+						<Skeleton className="h-72 w-full rounded-2xl" />
+					</div>
+				</div>
 			</main>
 		);
 	}
@@ -27,7 +68,9 @@ const Cart = () => {
 				<div className="page-container">
 					<p className="py-12 text-center text-error">{error}</p>
 					<div className="flex justify-center">
-						<Button as={Link} to="/products">Shop for books</Button>
+						<Button as={Link} to="/products">
+							Shop for books
+						</Button>
 					</div>
 				</div>
 			</main>
@@ -37,9 +80,36 @@ const Cart = () => {
 	return (
 		<main className="main-content page-section">
 			<div className="page-container">
-				<h1 className="mb-8 text-center text-2xl font-semibold text-surface-900">
-					My Cart
-				</h1>
+				<div className="mx-auto mb-6 flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 sm:mb-8">
+					<div className="flex items-center gap-3">
+						<h1 className="text-xl font-semibold text-surface-900 sm:text-2xl">
+							My Cart
+						</h1>
+						{totalCount > 0 && (
+							<span className="rounded-full bg-surface-100 px-3 py-1 text-xs font-semibold text-surface-700">
+								{totalCount} {totalCount === 1 ? "item" : "items"}
+							</span>
+						)}
+					</div>
+					{cartItems?.length > 0 && (
+						<div className="flex items-center gap-2">
+							<Button as={Link} to="/wishlist" variant="outline" size="sm">
+								View wishlist
+							</Button>
+							<Button
+								variant="ghost"
+								size="sm"
+								disabled={clearing}
+								onClick={handleClearCart}
+								className="text-surface-500 hover:text-error"
+							>
+								<DeleteOutline fontSize="small" className="mr-1" />
+								{clearing ? "Clearing..." : "Clear cart"}
+							</Button>
+						</div>
+					)}
+				</div>
+
 				{cartItems?.length ? (
 					<div className="mx-auto grid w-full max-w-6xl gap-6 lg:grid-cols-3 lg:gap-8">
 						<div className="min-w-0 lg:col-span-2">
@@ -52,11 +122,12 @@ const Cart = () => {
 				) : (
 					<EmptyState
 						title="Your cart is empty"
-						description="Add some books from the shop to get started."
+						description="Add some books from the shop or move favorites from your wishlist."
 						actionLabel="Shop for books"
 						actionTo="/products"
 					/>
 				)}
+
 				{cartItems?.length > 0 && (
 					<div className="mt-8 flex justify-center">
 						<Button as={Link} to="/products" variant="outline">

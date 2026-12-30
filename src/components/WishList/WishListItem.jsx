@@ -1,31 +1,44 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
-import { ShoppingCart } from "@mui/icons-material";
+import { Close, ShoppingCart } from "@mui/icons-material";
 import { useAuth, useCart, useWishList } from "contexts";
-import { useToast, useUpdateCart } from "custom-hooks/";
+import { useToast } from "custom-hooks/";
 import { getSellingPrice } from "utils";
-import { postToCart, deleteProductInWishList } from "services";
-import { Button } from "components/ui";
+import { deleteProductInWishList, moveWishlistItemToCart } from "services";
+import { Badge, Button } from "components/ui";
 
 const WishListItem = ({ wishListItem }) => {
 	const [loading, setLoading] = useState(false);
-	const { _id, author, title, coverImg, discountPercent, originalPrice } = wishListItem;
+	const {
+		_id,
+		author,
+		title,
+		coverImg,
+		discountPercent,
+		originalPrice,
+		bookType,
+		totalStars,
+		inStock = true,
+	} = wishListItem;
+
 	const sellingPrice = getSellingPrice(originalPrice, discountPercent);
-	const localeSellingPrice = sellingPrice.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-	const localeOriginalPrice = originalPrice.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+	const localeSellingPrice = sellingPrice.toLocaleString("en-IN");
+	const localeOriginalPrice = originalPrice.toLocaleString("en-IN");
 
 	const { authState: { token } } = useAuth();
 	const { showToast } = useToast();
 	const { wishListDispatch } = useWishList();
-	const { cartState: { cartItems }, cartDispatch } = useCart();
-	const { callUpdateProductInCart } = useUpdateCart();
+	const { cartDispatch } = useCart();
 
-	const handleRemove = async (showMsg = true) => {
+	const handleRemove = async () => {
 		setLoading(true);
 		try {
 			const { data: { wishlist } } = await deleteProductInWishList(_id, token);
-			wishListDispatch({ type: "ADD_TO_WISHLIST", payload: { wishListItems: wishlist, error: false, loading: false } });
-			if (showMsg) showToast("Removed from wishlist", "success");
+			wishListDispatch({
+				type: "ADD_TO_WISHLIST",
+				payload: { wishListItems: wishlist, error: null, loading: false },
+			});
+			showToast("Removed from wishlist", "success");
 		} catch {
 			showToast("Failed to remove. Try again.", "error");
 			setLoading(false);
@@ -33,59 +46,117 @@ const WishListItem = ({ wishListItem }) => {
 	};
 
 	const handleMoveToCart = async () => {
+		if (!inStock) return;
 		setLoading(true);
-		const inCart = cartItems?.find((item) => item._id === _id);
-		if (inCart) {
-			const ok = await callUpdateProductInCart(_id, "increment", false);
-			if (ok) {
-				handleRemove(false);
-				showToast("Moved to cart", "success");
-			} else {
-				showToast("Failed to update cart.", "error");
-			}
-			setLoading(false);
-			return;
-		}
 		try {
-			const { data: { cart } } = await postToCart(wishListItem, token);
-			cartDispatch({ type: "SET_CART_ITEMS", payload: { cartItems: cart, error: null, loading: false } });
-			handleRemove(false);
-			showToast("Moved to cart", "success");
-		} catch {
-			showToast("Failed to add to cart.", "error");
+			const {
+				data: { cart, wishlist, message },
+			} = await moveWishlistItemToCart(_id, token);
+			cartDispatch({
+				type: "SET_CART_ITEMS",
+				payload: { cartItems: cart, error: null, loading: false },
+			});
+			wishListDispatch({
+				type: "ADD_TO_WISHLIST",
+				payload: { wishListItems: wishlist, error: null, loading: false },
+			});
+			showToast(message || "Moved to cart", "success");
+		} catch (err) {
+			showToast(
+				err?.response?.data?.message || "Failed to move to cart.",
+				"error"
+			);
 			setLoading(false);
 		}
 	};
 
 	return (
-		<article className="col-span-full sm:col-span-1 min-w-0 overflow-hidden rounded-2xl border border-surface-200 bg-white shadow-card transition-shadow hover:shadow-cardHover">
-			<Link to={`/products/${_id}`} className="flex sm:block">
-				<div className="w-28 shrink-0 sm:w-full aspect-[3/4] overflow-hidden bg-surface-100">
-					<img src={coverImg} alt={title} className="h-full w-full object-cover" />
-				</div>
-				<div className="p-4 flex-1">
-					<h3 className="font-medium text-surface-900 line-clamp-2">{title}</h3>
-					<p className="mt-0.5 text-sm text-surface-500">{author}</p>
-					<div className="mt-3 flex items-center gap-2">
-						<p className="font-semibold text-surface-900">₹ {localeSellingPrice}</p>
-						<p className="text-sm text-surface-400 line-through">₹ {localeOriginalPrice}</p>
-					</div>
-					<p className="text-2xs text-success">Save {discountPercent}%</p>
-				</div>
-			</Link>
-			<div className="flex gap-2 border-t border-surface-100 p-4">
+		<article
+			className={`group flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-surface-200 bg-white shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:border-surface-300 hover:shadow-cardHover ${
+				loading ? "opacity-70" : ""
+			}`}
+		>
+			<div className="relative flex flex-1 flex-row sm:flex-col">
 				<button
 					type="button"
-					className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-surface-200 text-surface-600 hover:bg-surface-50"
-					onClick={(e) => { e.preventDefault(); handleRemove(); }}
+					onClick={handleRemove}
 					disabled={loading}
-					aria-label="Remove from wishlist"
+					aria-label={`Remove ${title} from wishlist`}
+					className="absolute right-2.5 top-2.5 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-surface-500 shadow-soft backdrop-blur-sm transition-colors hover:bg-white hover:text-error"
 				>
-					<i className="fa-solid fa-heart text-sm" />
+					<Close style={{ fontSize: 16 }} />
 				</button>
-				<Button variant="primary" size="md" className="flex-1 flex items-center justify-center gap-1.5 px-2" disabled={loading} onClick={(e) => { e.preventDefault(); handleMoveToCart(); }}>
-					<span className="truncate min-w-0">Move to cart</span>
-					<ShoppingCart fontSize="small" className="shrink-0" />
+
+				<Link
+					to={`/products/${_id}`}
+					className="relative w-28 shrink-0 overflow-hidden bg-surface-100 sm:w-full aspect-[3/4]"
+				>
+					<img
+						src={coverImg}
+						alt={title}
+						className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+					/>
+					{bookType && (
+						<div className="absolute left-2 top-2">
+							<Badge variant="default">{bookType}</Badge>
+						</div>
+					)}
+					{!inStock && (
+						<div className="absolute inset-0 flex items-center justify-center bg-surface-900/50">
+							<span className="rounded-lg bg-white px-2.5 py-1 text-xs font-semibold text-surface-900">
+								Out of stock
+							</span>
+						</div>
+					)}
+				</Link>
+
+				<Link
+					to={`/products/${_id}`}
+					className="flex flex-1 flex-col justify-between p-4 pr-10 sm:pr-4"
+				>
+					<div>
+						<h3 className="line-clamp-2 text-sm font-semibold text-surface-900 group-hover:underline">
+							{title}
+						</h3>
+						<p className="mt-0.5 text-xs text-surface-500">{author}</p>
+						{typeof totalStars === "number" && (
+							<div className="mt-1.5 inline-flex items-center gap-1 rounded bg-surface-100 px-1.5 py-0.5 text-2xs font-medium text-surface-700">
+								<span>{totalStars}</span>
+								<i className="fa-solid fa-star text-amber-500" />
+							</div>
+						)}
+					</div>
+					<div className="mt-3">
+						<div className="flex flex-wrap items-baseline gap-2">
+							<p className="text-base font-semibold text-surface-900">
+								₹ {localeSellingPrice}
+							</p>
+							{discountPercent > 0 && (
+								<>
+									<p className="text-xs text-surface-400 line-through">
+										₹ {localeOriginalPrice}
+									</p>
+									<span className="text-2xs font-medium text-success">
+										{discountPercent}% off
+									</span>
+								</>
+							)}
+						</div>
+					</div>
+				</Link>
+			</div>
+
+			<div className="mt-auto border-t border-surface-100 p-3.5">
+				<Button
+					variant="primary"
+					size="md"
+					fullWidth
+					className="flex items-center justify-center gap-1.5"
+					disabled={loading || !inStock}
+					onClick={handleMoveToCart}
+				>
+					<ShoppingCart style={{ fontSize: 16 }} className="shrink-0" />
+					<span className="truncate">{inStock ? "Move to cart" : "Out of stock"}</span>
 				</Button>
 			</div>
 		</article>
