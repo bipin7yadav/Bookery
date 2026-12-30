@@ -21,8 +21,13 @@ const WishListProvider = ({ children }) => {
 	useEffect(() => {
 		if (isAuth) {
 			fetchWishListItems(wishListDispatch, token);
+		} else {
+			wishListDispatch({
+				type: "ADD_TO_WISHLIST",
+				payload: { wishListItems: [], error: null, loading: false },
+			});
 		}
-	}, [isAuth]);
+	}, [isAuth, token]);
 
 	const [wishListState, wishListDispatch] = useReducer(
 		wishListReducerFunction,

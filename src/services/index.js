@@ -10,10 +10,13 @@ export { fetchCartItems } from "./cart-services/fetchCartItems";
 export { postToCart } from "./cart-services/postToCart";
 export { updateProductInCart } from "./cart-services/updateProductInCart";
 export { deleteProductInCart } from "./cart-services/deleteProductInCart";
+export { moveCartItemToWishlist } from "./cart-services/moveCartItemToWishlist";
 
 export { fetchWishListItems } from "./wishlist-services/fetchWishListItems";
 export { postToWishList } from "./wishlist-services/postToWishList";
 export { deleteProductInWishList } from "./wishlist-services/deleteProductInWishList";
+export { moveWishlistItemToCart } from "./wishlist-services/moveWishlistItemToCart";
+export { moveAllWishlistToCart } from "./wishlist-services/moveAllWishlistToCart";
 
 export { initiateLogin } from "./auth-services/initiateLogin";
 export { initiateSignup } from "./auth-services/initiateSignup";
