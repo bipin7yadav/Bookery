@@ -1,3 +1,5 @@
+export { api } from "./api";
+
 export { getAllAddresses } from "./address-services/getAllAddresses";
 export { postNewAddress } from "./address-services/postNewAddress";
 export { editAddress } from "./address-services/editAddress";
@@ -18,7 +20,13 @@ export { initiateSignup } from "./auth-services/initiateSignup";
 
 export { fetchCategories } from "./fetchCategories";
 export { fetchProducts } from "./fetchProducts";
-export { getProductItem } from './getProductItem';
+export { getProductItem } from "./getProductItem";
 
-export { getAllOrders } from './orders-services/getAllOrders';
-export { postNewOrder } from './orders-services/postNewOrder';
+export { getAllOrders } from "./orders-services/getAllOrders";
+export { postNewOrder } from "./orders-services/postNewOrder";
+
+export { getAiRecommendations } from "./ai-services/getAiRecommendations";
+export { semanticSearch } from "./ai-services/semanticSearch";
+export { getProductInsights } from "./ai-services/getProductInsights";
+export { getSimilarProducts } from "./ai-services/getSimilarProducts";
+export { getPersonalizedPicks } from "./ai-services/getPersonalizedPicks";

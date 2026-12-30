@@ -1,9 +1,10 @@
 import React, { useRef, useState } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
-import { Close, Search } from "@mui/icons-material";
+import { AutoAwesome, Close, Search } from "@mui/icons-material";
 import { useAuth, useCart, useFilter, useWishList } from "contexts";
 import { getCartItemsTotal } from "utils";
-import { useOutsideClick, useToast } from "custom-hooks";
+import { useOutsideClick } from "custom-hooks";
+import { semanticSearch } from "services";
 import { AccountOptions } from "components";
 import { Button } from "components/ui";
 
@@ -18,21 +19,40 @@ const Navbar = () => {
 	const drawerRef = useRef(null);
 	const [mobileNavOpen, setMobileNavOpen] = useState(false);
 	const [searchOpen, setSearchOpen] = useState(false);
+	const [smartSearch, setSmartSearch] = useState(false);
+	const [smartResults, setSmartResults] = useState([]);
+	const [smartLoading, setSmartLoading] = useState(false);
 
 	useOutsideClick(drawerRef, () => setMobileNavOpen(false));
 
 	const totalCartItems = isAuth && cartItems?.length ? getCartItemsTotal(cartItems, "TOTAL_ITEMS") : 0;
 	const totalWishListItems = isAuth && wishListItems?.length ? wishListItems.length : 0;
 
-	const handleSearchSubmit = (e) => {
+	const handleSearchSubmit = async (e) => {
 		e.preventDefault();
-		if (searchText?.trim() && location.pathname !== "/products") navigate("/products");
+		const q = searchText?.trim();
+		if (!q) return;
+		if (smartSearch) {
+			setSmartLoading(true);
+			try {
+				const { data } = await semanticSearch(q, 5);
+				setSmartResults(data?.products || []);
+			} catch {
+				setSmartResults([]);
+			} finally {
+				setSmartLoading(false);
+			}
+			return;
+		}
+		if (location.pathname !== "/products") navigate("/products");
 		setSearchOpen(false);
 	};
 
 	const handleSearchChange = (e) => {
 		filterDispatch({ filterType: "SET_SEARCH_TEXT", filterPayload: e.target.value });
-		if (searchText?.trim() && location.pathname !== "/products") navigate("/products");
+		if (!smartSearch && e.target.value?.trim() && location.pathname !== "/products") {
+			navigate("/products");
+		}
 	};
 
 	return (
@@ -146,11 +166,32 @@ const Navbar = () => {
 						<Close />
 					</button>
 					<p className="text-sm text-surface-300">What book are you in the mood for today?</p>
+					<div className="flex items-center gap-2">
+						<button
+							type="button"
+							onClick={() => {
+								setSmartSearch((s) => !s);
+								setSmartResults([]);
+							}}
+							className={`flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium transition-colors ${
+								smartSearch
+									? "bg-white text-surface-900"
+									: "border border-surface-600 text-surface-300 hover:bg-surface-800"
+							}`}
+						>
+							<AutoAwesome style={{ fontSize: 14 }} />
+							AI Mood Search {smartSearch ? "ON" : "OFF"}
+						</button>
+					</div>
 					<form onSubmit={handleSearchSubmit} className="w-full max-w-xl px-1">
 						<div className="flex rounded-xl border border-surface-600 bg-surface-800 focus-within:ring-2 focus-within:ring-accent-500">
 							<input
 								type="search"
-								placeholder="Search books by name or author..."
+								placeholder={
+									smartSearch
+										? "e.g., cozy mystery set in winter under ₹500..."
+										: "Search books by name or author..."
+								}
 								value={searchText ?? ""}
 								onChange={handleSearchChange}
 								className="flex-1 rounded-l-xl border-0 bg-transparent px-4 py-3 text-white placeholder-surface-400 focus:outline-none focus:ring-0"
@@ -163,6 +204,33 @@ const Navbar = () => {
 							</button>
 						</div>
 					</form>
+					{smartSearch && smartLoading && (
+						<p className="text-xs text-surface-300">Searching semantically...</p>
+					)}
+					{smartSearch && !smartLoading && smartResults.length > 0 && (
+						<div className="grid w-full max-w-xl grid-cols-1 gap-2 sm:grid-cols-2">
+							{smartResults.map((book) => (
+								<Link
+									key={book._id}
+									to={`/products/${book._id}`}
+									onClick={() => setSearchOpen(false)}
+									className="flex items-center gap-3 rounded-xl bg-surface-800 p-2.5 text-left transition-colors hover:bg-surface-700"
+								>
+									<img
+										src={book.coverImg}
+										alt={book.title}
+										className="h-12 w-9 shrink-0 rounded object-cover"
+									/>
+									<div className="min-w-0">
+										<p className="truncate text-xs font-semibold text-white">{book.title}</p>
+										<p className="truncate text-2xs text-surface-300">
+											{book.author} · ₹{book.discountPrice}
+										</p>
+									</div>
+								</Link>
+							))}
+						</div>
+					)}
 				</div>
 
 				<ul className="flex items-center gap-1">

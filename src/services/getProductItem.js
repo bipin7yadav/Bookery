@@ -1,6 +1,5 @@
-import axios from "axios";
+import { api } from "./api";
 
-const getProductItem = (productId) =>
-	axios.get(`${process.env.REACT_APP_API_URL}/products/${productId}`);
+const getProductItem = (productId) => api.get(`/products/${productId}`);
 
 export { getProductItem };

@@ -1,7 +1,7 @@
-import axios from "axios";
+import { api } from "../api";
 
 const initiateSignup = ({ firstName, lastName, email, password }) =>
-	axios.post(`${process.env.REACT_APP_API_URL}/auth/signup`, {
+	api.post("/auth/signup", {
 		data: {
 			firstName,
 			lastName,

@@ -1,11 +1,11 @@
-import axios from "axios";
+import { api } from "../api";
 
 const fetchWishListItems = async (wishListDispatch, token) => {
 	try {
 		const {
 			data: { wishlist },
-		} = await axios.get(`${process.env.REACT_APP_API_URL}/users/wishlist`, {
-			headers: { authorization: token },
+		} = await api.get("/users/wishlist", {
+			headers: token ? { Authorization: `Bearer ${token}` } : undefined,
 		});
 
 		wishListDispatch({

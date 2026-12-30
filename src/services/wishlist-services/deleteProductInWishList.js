@@ -1,11 +1,8 @@
-import axios from "axios";
+import { api } from "../api";
 
 const deleteProductInWishList = async (productId, token) =>
-	axios.delete(
-		`${process.env.REACT_APP_API_URL}/users/wishlist/${productId}`,
-		{
-			headers: { authorization: token },
-		}
-	);
+	api.delete(`/users/wishlist/${productId}`, {
+		headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+	});
 
 export { deleteProductInWishList };

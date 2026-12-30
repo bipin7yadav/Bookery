@@ -1,10 +1,10 @@
-import axios from "axios";
+import { api } from "../api";
 
 const postNewAddress = (authToken, address) =>
-	axios.post(
-		`${process.env.REACT_APP_API_URL}/users/addresses`,
+	api.post(
+		"/users/addresses",
 		{ address },
-		{ headers: { authorization: authToken } }
+		{ headers: authToken ? { Authorization: `Bearer ${authToken}` } : undefined }
 	);
 
 export { postNewAddress };

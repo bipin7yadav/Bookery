@@ -1,6 +1,6 @@
-import axios from "axios";
+import { api } from "../api";
 
 export const getAllOrders = (token) =>
-	axios.get(`${process.env.REACT_APP_API_URL}/users/orders`, {
-		headers: { authorization: token },
+	api.get("/users/orders", {
+		headers: token ? { Authorization: `Bearer ${token}` } : undefined,
 	});

@@ -1,11 +1,8 @@
-import axios from "axios";
+import { api } from "../api";
 
 const deleteAddress = (authToken, addressId) =>
-	axios.delete(
-		`${process.env.REACT_APP_API_URL}/users/addresses/${addressId}`,
-		{
-			headers: { authorization: authToken },
-		}
-	);
+	api.delete(`/users/addresses/${addressId}`, {
+		headers: authToken ? { Authorization: `Bearer ${authToken}` } : undefined,
+	});
 
 export { deleteAddress };

@@ -1,8 +1,8 @@
-import axios from "axios";
+import { api } from "../api";
 
 export const postNewOrder = (token, order) =>
-	axios.post(
-		`${process.env.REACT_APP_API_URL}/users/orders`,
+	api.post(
+		"/users/orders",
 		{ order },
-		{ headers: { authorization: token } }
+		{ headers: token ? { Authorization: `Bearer ${token}` } : undefined }
 	);
