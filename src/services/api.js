@@ -4,8 +4,15 @@ const api = axios.create({
 	baseURL: process.env.REACT_APP_API_URL,
 });
 
+// In-memory token so sessions work even when "Remember me" is unchecked
+let inMemoryToken = null;
+
+export const setApiAuthToken = (token) => {
+	inMemoryToken = token || null;
+};
+
 api.interceptors.request.use((config) => {
-	const token = localStorage.getItem("booknook-token");
+	const token = inMemoryToken || localStorage.getItem("booknook-token");
 	if (token && !config.headers.Authorization && !config.headers.authorization) {
 		config.headers.Authorization = `Bearer ${token}`;
 	}
@@ -26,7 +33,18 @@ export const setUnauthorizedHandler = (handler) => {
 api.interceptors.response.use(
 	(response) => response,
 	(error) => {
-		if (error?.response?.status === 401 && typeof unauthorizedHandler === "function") {
+		const hadAuthHeader = Boolean(
+			error?.config?.headers?.Authorization ||
+				error?.config?.headers?.authorization
+		);
+		const isAuthEndpoint = error?.config?.url?.includes("/auth/");
+
+		if (
+			error?.response?.status === 401 &&
+			hadAuthHeader &&
+			!isAuthEndpoint &&
+			typeof unauthorizedHandler === "function"
+		) {
 			unauthorizedHandler(error);
 		}
 		return Promise.reject(error);

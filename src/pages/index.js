@@ -13,3 +13,4 @@ export { AddressItem } from "./Profile/Address/AddressItem";
 export { OrderSummary } from "./OrderSummary";
 export { Orders } from "./Orders";
 export { CouponOptions } from "./Cart/CouponOptions";
+export { AskBook } from "./AskBook/AskBook";

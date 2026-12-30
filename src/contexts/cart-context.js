@@ -26,7 +26,7 @@ const CartProvider = ({ children }) => {
 			fetchCartItems(cartDispatch, token);
 		} else {
 			cartDispatch({
-				type: "SET_CART_ITEMS",
+				type: "INIT_CART_ITEMS",
 				payload: { cartItems: [], error: null, loading: false },
 			});
 		}

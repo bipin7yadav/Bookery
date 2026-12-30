@@ -1,19 +1,12 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import {
-	useAddress,
-	useAuth,
-	useCart,
-	useFilter,
-	useOrders,
-	useWishList,
-} from "contexts";
+import { useAuth } from "contexts";
 import { useOutsideClick, useToast } from "custom-hooks";
 
 const AccountOptions = () => {
-	const { authState, setAuthState, logoutUser } = useAuth();
+	const { authState, logoutUser } = useAuth();
 	const isAuth = authState?.isAuth;
-	const showToast = useToast().showToast;
+	const { showToast } = useToast();
 	const location = useLocation();
 	const navigate = useNavigate();
 	const [open, setOpen] = useState(false);
@@ -26,6 +19,7 @@ const AccountOptions = () => {
 	useOutsideClick(ref, () => setOpen(false));
 
 	const handleAuth = () => {
+		setOpen(false);
 		if (isAuth) {
 			logoutUser();
 			showToast("Logged out successfully.", "success");

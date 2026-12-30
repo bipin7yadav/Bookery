@@ -16,6 +16,7 @@ import {
 	Checkout,
 	OrderSummary,
 	Orders,
+	AskBook,
 } from "pages/";
 import { ProtectedRoutes } from "./ProtectedRoutes";
 import { NotFound } from "components";
@@ -25,6 +26,7 @@ const WebsiteRoutes = () => {
 		<Routes>
 			<Route path="/products" element={<Products />} />
 			<Route path="/products/:productId" element={<ProductPageItem />} />
+			<Route path="/ask-book" element={<AskBook />} />
 			<Route path="/signup" element={<Signup />} />
 			<Route path="/login" element={<Login />} />
 			<Route path="*" element={<NotFound />} />
@@ -38,8 +40,8 @@ const WebsiteRoutes = () => {
 					<Route path="address" element={<Address />} />
 					<Route path="orders" element={<Orders />} />
 				</Route>
+				<Route path="/order-summary/:orderId" element={<OrderSummary />} />
 			</Route>
-			<Route path="/order-summary/:orderId" element={<OrderSummary />} />
 		</Routes>
 	);
 };

@@ -33,3 +33,8 @@ export { semanticSearch } from "./ai-services/semanticSearch";
 export { getProductInsights } from "./ai-services/getProductInsights";
 export { getSimilarProducts } from "./ai-services/getSimilarProducts";
 export { getPersonalizedPicks } from "./ai-services/getPersonalizedPicks";
+export { exploreAnyBook } from "./ai-services/exploreAnyBook";
+export { requestBook } from "./ai-services/requestBook";
+export { compareBooks } from "./ai-services/compareBooks";
+export { getReadingRoadmap } from "./ai-services/getReadingRoadmap";
+export { getCartCompanion } from "./ai-services/getCartCompanion";

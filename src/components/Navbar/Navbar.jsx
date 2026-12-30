@@ -131,6 +131,19 @@ const Navbar = () => {
 							Shop
 						</NavLink>
 					</li>
+					<li>
+						<NavLink
+							to="/ask-book"
+							className={({ isActive }) =>
+								`inline-flex items-center gap-1 rounded-xl px-4 py-2 text-sm font-medium transition-colors ${
+									isActive ? "text-surface-900 bg-surface-100" : "text-surface-600 hover:bg-surface-50 hover:text-surface-800"
+								}`
+							}
+						>
+							<AutoAwesome style={{ fontSize: 15 }} />
+							Ask AI
+						</NavLink>
+					</li>
 				</ul>
 
 				{/* Mobile drawer */}
@@ -177,6 +190,20 @@ const Navbar = () => {
 								}
 							>
 								Shop
+							</NavLink>
+						</li>
+						<li>
+							<NavLink
+								to="/ask-book"
+								onClick={() => setMobileNavOpen(false)}
+								className={({ isActive }) =>
+									`flex items-center gap-1.5 rounded-xl px-4 py-3 text-sm font-medium ${
+										isActive ? "bg-surface-100 text-surface-900" : "text-surface-600"
+									}`
+								}
+							>
+								<AutoAwesome style={{ fontSize: 16 }} />
+								Ask AI Studio
 							</NavLink>
 						</li>
 					</ul>

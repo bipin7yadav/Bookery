@@ -1,5 +1,4 @@
-import { createContext, useContext, useReducer } from "react";
-
+import { createContext, useContext, useEffect, useReducer } from "react";
 import { filterReducerFunction, initialFilterState } from "reducers/";
 
 const FilterContext = createContext(initialFilterState);
@@ -10,6 +9,12 @@ const FilterProvider = ({ children }) => {
 		filterReducerFunction,
 		initialFilterState
 	);
+
+	useEffect(() => {
+		const onLogout = () => filterDispatch({ filterType: "CLEAR_FILTERS" });
+		window.addEventListener("booknook:logout", onLogout);
+		return () => window.removeEventListener("booknook:logout", onLogout);
+	}, []);
 
 	return (
 		<Provider value={{ filterState, filterDispatch }}>{children}</Provider>

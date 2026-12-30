@@ -26,7 +26,7 @@ const Login = () => {
 	const { setDocumentTitle } = useDocumentTitle();
 
 	useEffect(() => {
-		if (isAuth) navigate(location?.state?.from ?? -1, { replace: true });
+		if (isAuth) navigate(location?.state?.from || "/", { replace: true });
 		setDocumentTitle("Booknook | Login");
 	}, []);
 
@@ -44,20 +44,24 @@ const Login = () => {
 		try {
 			const { data } = await initiateLogin(formData);
 			showToast("Login successful!", "success");
-			const { user: { token, cart: cartItems, wishlist, orders, address, ...userDetails } } = data;
+			const { user: { token, cart: cartItems, wishlist, orders, ...userDetails } } = data;
 			setAuthState({ isAuth: true, token, user: userDetails });
-			cartDispatch({ type: "INIT_CART_ITEMS", payload: { cartItems } });
-			wishListDispatch({ type: "INIT_WISHLIST_ITEMS", payload: { wishListItems: wishlist, error: null, loading: false } });
-			ordersDispatch({ type: "SET_ORDERS", payload: { orders } });
+			cartDispatch({ type: "INIT_CART_ITEMS", payload: { cartItems: cartItems || [], error: null, loading: false } });
+			wishListDispatch({ type: "INIT_WISHLIST_ITEMS", payload: { wishListItems: wishlist || [], error: null, loading: false } });
+			ordersDispatch({ type: "SET_ORDERS", payload: { orders: orders || [] } });
 			if (formData.rememberMe) {
 				localStorage.setItem("booknook-token", token);
 				localStorage.setItem("booknook-user", JSON.stringify(userDetails));
 			}
-			navigate(location?.state?.from ?? -1, { replace: true });
-		} catch {
-			showToast("Login failed. Please try again.", "error");
+			navigate(location?.state?.from || "/", { replace: true });
+		} catch (err) {
+			showToast(
+				err?.response?.data?.message || "Login failed. Please try again.",
+				"error"
+			);
+		} finally {
+			setLoading(false);
 		}
-		setLoading(false);
 	};
 
 	const handleTestCredentials = (e) => {

@@ -24,7 +24,7 @@ const Signup = () => {
 	const navigate = useNavigate();
 	const { state } = useLocation();
 	const { showToast } = useToast();
-	const { setAuthState, authState: { isAuth } } = useAuth();
+	const { authState: { isAuth } } = useAuth();
 	const { setDocumentTitle } = useDocumentTitle();
 
 	const initialErrors = {
@@ -84,8 +84,12 @@ const Signup = () => {
 			showToast("Sign up successful!", "success");
 			navigate("/login", { replace: true });
 		} catch (err) {
-			if (err?.message?.includes("422")) showToast("Email already exists!", "error");
-			else showToast("Sign up failed. Try again later.", "error");
+			if (err?.response?.status === 409) {
+				showToast(err?.response?.data?.message || "Email already exists!", "error");
+			} else {
+				showToast(err?.response?.data?.message || "Sign up failed. Try again later.", "error");
+			}
+		} finally {
 			setLoading(false);
 		}
 	};

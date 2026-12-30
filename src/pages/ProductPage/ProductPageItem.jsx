@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { AutoAwesome, ShoppingCart } from "@mui/icons-material";
 import { useProduct } from "contexts";
 import { BookCard } from "components";
@@ -225,7 +225,7 @@ const ProductPageItem = () => {
 								</li>
 							</ul>
 
-							<div className="mt-6 hidden sm:mt-8 lg:block">
+							<div className="mt-6 hidden flex-wrap items-center gap-3 sm:mt-8 lg:flex">
 								<Button
 									variant={inCart ? "secondary" : "primary"}
 									size="lg"
@@ -234,6 +234,15 @@ const ProductPageItem = () => {
 								>
 									{outOfStock ? "Out of Stock" : inCart ? "Go to Cart" : "Add to Cart"}
 									<ShoppingCart className="ml-2" fontSize="small" />
+								</Button>
+								<Button
+									as={Link}
+									to={`/ask-book?book=${encodeURIComponent(title)}&author=${encodeURIComponent(author)}`}
+									variant="outline"
+									size="lg"
+								>
+									<AutoAwesome fontSize="small" className="mr-1.5" />
+									Ask AI about this book
 								</Button>
 							</div>
 

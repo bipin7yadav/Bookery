@@ -223,6 +223,15 @@ const BookConcierge = () => {
 							)}
 						</div>
 
+						<div className="border-t border-surface-100 bg-surface-50 px-4 py-2 text-center">
+							<Link
+								to="/ask-book"
+								onClick={() => setOpen(false)}
+								className="text-xs font-medium text-surface-700 hover:text-surface-900 hover:underline"
+							>
+								Ask about any book, compare titles, or build a roadmap →
+							</Link>
+						</div>
 						<form
 							onSubmit={(e) => {
 								e.preventDefault();

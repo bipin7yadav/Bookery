@@ -1,12 +1,5 @@
-import { createContext, useContext, useState } from "react";
-
-import {
-	useAddress,
-	useCart,
-	useFilter,
-	useOrders,
-	useWishList,
-} from "contexts";
+import { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { setApiAuthToken } from "services/api";
 
 const initialAuthState = {
 	user: {},
@@ -17,56 +10,36 @@ const initialAuthState = {
 const AuthContext = createContext(initialAuthState);
 const { Provider } = AuthContext;
 
-const AuthProvider = ({ children }) => {
-	const setInitialState = () => {
-		const booknookToken = localStorage.getItem("booknook-token");
-		if (booknookToken) {
-			return {
-				token: booknookToken,
-				isAuth: true,
-				user: JSON.parse(localStorage.getItem("booknook-user")),
-			};
-		}
-		return initialAuthState;
-	};
-	const [authState, setAuthState] = useState(setInitialState);
-
-	const { addressDispatch } = useAddress();
-	const { cartDispatch } = useCart();
-	const { filterDispatch } = useFilter();
-	const { ordersDispatch } = useOrders();
-	const { wishListDispatch } = useWishList();
-
-	const logoutUser = () => {
+const loadInitialAuthState = () => {
+	try {
+		const token = localStorage.getItem("booknook-token");
+		if (!token) return initialAuthState;
+		const rawUser = localStorage.getItem("booknook-user");
+		const user = rawUser ? JSON.parse(rawUser) : {};
+		return { token, isAuth: true, user: user && typeof user === "object" ? user : {} };
+	} catch {
 		localStorage.removeItem("booknook-token");
 		localStorage.removeItem("booknook-user");
+		return initialAuthState;
+	}
+};
+
+const AuthProvider = ({ children }) => {
+	const [authState, setAuthState] = useState(loadInitialAuthState);
+
+	// Keep the shared Axios instance synced (works even when "Remember me" is unchecked)
+	useEffect(() => {
+		setApiAuthToken(authState?.token || null);
+	}, [authState?.token]);
+
+	const logoutUser = useCallback(() => {
+		localStorage.removeItem("booknook-token");
+		localStorage.removeItem("booknook-user");
+		setApiAuthToken(null);
 		setAuthState({ ...initialAuthState });
-		addressDispatch({
-			type: "SET_ADDRESSES",
-			payload: { addresses: [] },
-		});
-		cartDispatch({
-			type: "SET_CART_ITEMS",
-			payload: {
-				cartItems: [],
-				error: null,
-				loading: false,
-			},
-		});
-		filterDispatch({ filterType: "CLEAR_FILTERS" });
-		ordersDispatch({
-			type: "SET_ORDERS",
-			payload: { orders: [] },
-		});
-		wishListDispatch({
-			type: "ADD_TO_WISHLIST",
-			payload: {
-				wishListItems: [],
-				error: null,
-				loading: false,
-			},
-		});
-	};
+		// Notify sibling/child providers (e.g. FilterProvider) without circular context imports
+		window.dispatchEvent(new CustomEvent("booknook:logout"));
+	}, []);
 
 	return (
 		<Provider value={{ authState, setAuthState, logoutUser }}>

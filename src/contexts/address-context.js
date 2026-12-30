@@ -1,5 +1,4 @@
 import { createContext, useContext, useEffect, useReducer } from "react";
-
 import { addressReducerFunction } from "reducers";
 import { getAllAddresses } from "services";
 import { useAuth } from "./";
@@ -20,37 +19,48 @@ const AddressProvider = ({ children }) => {
 		authState: { isAuth, token },
 	} = useAuth();
 
-	const fetchAddresses = async () => {
-		try {
-			const {
-				data: { address },
-			} = await getAllAddresses(token);
-			addressDispatch({
-				type: "SET_ADDRESSES",
-				payload: { addresses: address },
-			});
-			addressDispatch({
-				type: "SET_ADDRESS_LOADER_ERROR",
-				payload: { loading: false, error: null },
-			});
-		} catch (error) {
-			addressDispatch({
-				type: "SET_ADDRESS_LOADER_ERROR",
-				payload: { loading: false, error },
-			});
-		}
-	};
-
-	useEffect(() => {
-		if (isAuth) {
-			fetchAddresses();
-		}
-	}, [isAuth]);
-
 	const [addressState, addressDispatch] = useReducer(
 		addressReducerFunction,
 		initialAddressState
 	);
+
+	useEffect(() => {
+		if (!isAuth) {
+			addressDispatch({ type: "SET_ADDRESSES", payload: { addresses: [] } });
+			addressDispatch({
+				type: "SET_ADDRESS_LOADER_ERROR",
+				payload: { loading: false, error: null },
+			});
+			addressDispatch({
+				type: "SET_ADDRESS_MODAL_VISIBILITY",
+				payload: { modalVisibility: false, addressToEdit: null },
+			});
+			return;
+		}
+
+		const fetchAddresses = async () => {
+			try {
+				const {
+					data: { address },
+				} = await getAllAddresses(token);
+				addressDispatch({
+					type: "SET_ADDRESSES",
+					payload: { addresses: address || [] },
+				});
+				addressDispatch({
+					type: "SET_ADDRESS_LOADER_ERROR",
+					payload: { loading: false, error: null },
+				});
+			} catch (error) {
+				addressDispatch({
+					type: "SET_ADDRESS_LOADER_ERROR",
+					payload: { loading: false, error },
+				});
+			}
+		};
+
+		fetchAddresses();
+	}, [isAuth, token]);
 
 	return (
 		<Provider value={{ ...addressState, addressDispatch }}>
