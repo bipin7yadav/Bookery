@@ -15,7 +15,7 @@ const Products = () => {
 	const { filterState, filterDispatch } = useFilter();
 	const [showFilterDrawer, setShowFilterDrawer] = useState(false);
 	const [quickViewBook, setQuickViewBook] = useState(null);
-	const isDesktop = useMedia("(min-width: 641px)");
+	const isDesktop = useMedia("(min-width: 1024px)");
 
 	const { setDocumentTitle } = useDocumentTitle();
 
@@ -35,13 +35,16 @@ const Products = () => {
 
 	useEffect(() => {
 		if (isDesktop && showFilterDrawer) {
-			document.body.style.overflowY = "scroll";
+			document.body.style.overflowY = "";
 			setShowFilterDrawer(false);
 		} else if (!isDesktop && showFilterDrawer) {
 			document.body.style.overflowY = "hidden";
-		} else if (!isDesktop && !showFilterDrawer) {
-			document.body.style.overflowY = "scroll";
+		} else {
+			document.body.style.overflowY = "";
 		}
+		return () => {
+			document.body.style.overflowY = "";
+		};
 	}, [showFilterDrawer, isDesktop]);
 
 	// Build active filter chips for quick removal

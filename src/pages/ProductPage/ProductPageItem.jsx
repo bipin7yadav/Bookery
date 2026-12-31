@@ -131,7 +131,7 @@ const ProductPageItem = () => {
 	const outOfStock = !inStock;
 
 	return (
-		<main className="main-content page-section pb-24 lg:pb-16">
+		<main className="main-content page-section pb-28 lg:pb-16">
 			<div className="page-container">
 				<div className="mx-auto w-full max-w-5xl min-w-0 animate-fade-in">
 					<div className="flex flex-col gap-6 sm:gap-8 lg:flex-row lg:gap-12">
@@ -306,7 +306,7 @@ const ProductPageItem = () => {
 			</div>
 
 			{/* Mobile sticky Add-to-Cart bar */}
-			<div className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-4 border-t border-surface-200 bg-white/95 px-4 py-3 shadow-large backdrop-blur-sm lg:hidden">
+			<div className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-3 border-t border-surface-200 bg-white/95 px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-large backdrop-blur-sm lg:hidden">
 				<div className="min-w-0">
 					<p className="truncate text-xs text-surface-500">{title}</p>
 					<p className="text-base font-semibold text-surface-900">

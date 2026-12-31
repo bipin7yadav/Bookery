@@ -87,79 +87,39 @@ const Navbar = () => {
 	};
 
 	return (
-		<nav className="relative sticky top-0 z-50 border-b border-surface-200 bg-white/95 shadow-soft backdrop-blur-sm">
-			<div className="page-container flex h-14 min-h-[44px] items-center justify-between gap-2 sm:h-16 sm:gap-4">
-				<Button
-					variant="ghost"
-					size="icon-sm"
-					className="md:hidden"
-					onClick={() => setMobileNavOpen((o) => !o)}
-					aria-label="Menu"
-				>
-					<i className="fa-solid fa-bars text-lg text-surface-600" />
-				</Button>
+		<>
+			<nav className="sticky top-0 z-40 border-b border-surface-200 bg-white/95 shadow-soft backdrop-blur-sm">
+				<div className="page-container flex h-14 min-h-[44px] items-center justify-between gap-1 px-2.5 sm:h-16 sm:gap-4 sm:px-6 lg:px-8">
+					<div className="flex items-center gap-0.5 sm:gap-1">
+						<Button
+							variant="ghost"
+							size="icon-sm"
+							className="h-9 w-9 md:hidden"
+							onClick={(e) => {
+								e.stopPropagation();
+								setMobileNavOpen((o) => !o);
+							}}
+							aria-label="Menu"
+							aria-expanded={mobileNavOpen}
+						>
+							<i className="fa-solid fa-bars text-lg text-surface-600" />
+						</Button>
 
-				<NavLink
-					to="/"
-					className="hidden text-xl font-semibold tracking-tight text-surface-900 transition-opacity hover:opacity-80 md:block"
-				>
-					Booknook
-				</NavLink>
-
-				<ul className="hidden items-center gap-1 md:flex">
-					<li>
 						<NavLink
 							to="/"
-							className={({ isActive }) =>
-								`rounded-xl px-4 py-2 text-sm font-medium transition-colors ${
-									isActive ? "text-surface-900 bg-surface-100" : "text-surface-600 hover:bg-surface-50 hover:text-surface-800"
-								}`
-							}
+							className="text-base font-semibold tracking-tight text-surface-900 transition-opacity hover:opacity-80 sm:text-xl"
 						>
-							Home
-						</NavLink>
-					</li>
-					<li>
-						<NavLink
-							to="/products"
-							className={({ isActive }) =>
-								`rounded-xl px-4 py-2 text-sm font-medium transition-colors ${
-									isActive ? "text-surface-900 bg-surface-100" : "text-surface-600 hover:bg-surface-50 hover:text-surface-800"
-								}`
-							}
-						>
-							Shop
-						</NavLink>
-					</li>
-				</ul>
-
-				{/* Mobile drawer */}
-				<div
-					className={`fixed inset-0 z-40 bg-surface-900/50 transition-opacity md:hidden ${mobileNavOpen ? "visible opacity-100" : "invisible opacity-0"}`}
-					aria-hidden={!mobileNavOpen}
-				/>
-				<div
-					ref={drawerRef}
-					className={`fixed left-0 top-0 z-50 flex h-full w-full max-w-[280px] flex-col border-r border-surface-200 bg-white shadow-large transition-transform duration-300 ease-smooth md:hidden ${
-						mobileNavOpen ? "translate-x-0" : "-translate-x-full"
-					}`}
-				>
-					<div className="flex items-center justify-between border-b border-surface-100 p-4">
-						<NavLink to="/" className="text-lg font-semibold text-surface-900" onClick={() => setMobileNavOpen(false)}>
 							Booknook
 						</NavLink>
-						<Button variant="ghost" size="icon-sm" onClick={() => setMobileNavOpen(false)} aria-label="Close menu">
-							<i className="fa-solid fa-times" />
-						</Button>
 					</div>
-					<ul className="flex flex-col gap-1 p-4">
+
+					<ul className="hidden items-center gap-1 md:flex">
 						<li>
 							<NavLink
 								to="/"
-								onClick={() => setMobileNavOpen(false)}
 								className={({ isActive }) =>
-									`block rounded-xl px-4 py-3 text-sm font-medium ${
-										isActive ? "bg-surface-100 text-surface-900" : "text-surface-600"
+									`rounded-xl px-4 py-2 text-sm font-medium transition-colors ${
+										isActive ? "text-surface-900 bg-surface-100" : "text-surface-600 hover:bg-surface-50 hover:text-surface-800"
 									}`
 								}
 							>
@@ -169,10 +129,9 @@ const Navbar = () => {
 						<li>
 							<NavLink
 								to="/products"
-								onClick={() => setMobileNavOpen(false)}
 								className={({ isActive }) =>
-									`block rounded-xl px-4 py-3 text-sm font-medium ${
-										isActive ? "bg-surface-100 text-surface-900" : "text-surface-600"
+									`rounded-xl px-4 py-2 text-sm font-medium transition-colors ${
+										isActive ? "text-surface-900 bg-surface-100" : "text-surface-600 hover:bg-surface-50 hover:text-surface-800"
 									}`
 								}
 							>
@@ -180,138 +139,193 @@ const Navbar = () => {
 							</NavLink>
 						</li>
 					</ul>
-				</div>
 
-				{/* Search overlay - full width within nav */}
-				<div
-					className={`absolute left-0 right-0 top-0 z-30 flex min-h-[180px] flex-col items-center justify-center gap-3 border-b border-surface-200 bg-surface-900 px-3 py-4 sm:gap-4 sm:px-4 sm:py-6 transition-all duration-300 ${
-						searchOpen ? "translate-y-0 opacity-100" : "-translate-y-full opacity-0 pointer-events-none"
-					}`}
-				>
-					<button
-						type="button"
-						className="absolute right-4 top-4 rounded-lg p-2 text-surface-300 hover:bg-white/10 hover:text-white"
-						onClick={() => setSearchOpen(false)}
-						aria-label="Close search"
-					>
-						<Close />
-					</button>
-					<p className="text-sm text-surface-300">What book are you in the mood for today?</p>
-					<div className="flex items-center gap-2">
-						<button
-							type="button"
-							onClick={() => {
-								setSmartSearch((s) => !s);
-								setSmartResults([]);
-							}}
-							className={`flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium transition-colors ${
-								smartSearch
-									? "bg-white text-surface-900"
-									: "border border-surface-600 text-surface-300 hover:bg-surface-800"
-							}`}
-						>
-							<AutoAwesome style={{ fontSize: 14 }} />
-							AI Mood Search {smartSearch ? "ON" : "OFF"}
-						</button>
-					</div>
-					<form onSubmit={handleSearchSubmit} className="w-full max-w-xl px-1">
-						<div className="flex rounded-xl border border-surface-600 bg-surface-800 focus-within:ring-2 focus-within:ring-accent-500">
-							<input
-								ref={searchInputRef}
-								type="search"
-								placeholder={
-									smartSearch
-										? "e.g., cozy mystery set in winter under ₹500..."
-										: "Search books by name or author..."
-								}
-								value={searchText ?? ""}
-								onChange={handleSearchChange}
-								className="flex-1 rounded-l-xl border-0 bg-transparent px-4 py-3 text-white placeholder-surface-400 focus:outline-none focus:ring-0"
-							/>
-							<button
-								type="submit"
-								className="rounded-r-xl px-4 py-3 text-surface-300 hover:bg-surface-700 hover:text-white"
+					<ul className="flex items-center gap-0.5 sm:gap-1">
+						<li>
+							<Button
+								variant="ghost"
+								size="icon-sm"
+								className="h-9 w-9 sm:h-10 sm:w-10"
+								onClick={() => setSearchOpen(true)}
+								aria-label="Search"
 							>
-								<Search />
-							</button>
-						</div>
-					</form>
-					{smartSearch && smartLoading && (
-						<p className="text-xs text-surface-300">Searching semantically...</p>
-					)}
-					{smartSearch && !smartLoading && smartResults.length > 0 && (
-						<div className="grid w-full max-w-xl grid-cols-1 gap-2 sm:grid-cols-2">
-							{smartResults.map((book) => (
-								<Link
-									key={book._id}
-									to={`/products/${book._id}`}
-									onClick={() => setSearchOpen(false)}
-									className="flex items-center gap-3 rounded-xl bg-surface-800 p-2.5 text-left transition-colors hover:bg-surface-700"
+								<i className="fa-solid fa-magnifying-glass text-surface-600" />
+							</Button>
+						</li>
+						<li className="relative">
+							<Link
+								to="/cart"
+								className="flex h-10 w-10 items-center justify-center rounded-xl text-surface-600 transition-colors hover:bg-surface-100 hover:text-surface-800 active:bg-surface-100 sm:h-11 sm:w-11"
+								aria-label="Cart"
+							>
+								<i className="fa-solid fa-cart-shopping text-lg" />
+							</Link>
+							{totalCartItems > 0 && (
+								<span
+									className={`absolute right-0.5 top-0.5 flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-surface-800 px-1.5 text-2xs font-semibold text-white ${
+										cartBump ? "animate-cart-bump" : ""
+									}`}
 								>
-									<img
-										src={book.coverImg}
-										alt={book.title}
-										className="h-12 w-9 shrink-0 rounded object-cover"
-									/>
-									<div className="min-w-0">
-										<p className="truncate text-xs font-semibold text-white">{book.title}</p>
-										<p className="truncate text-2xs text-surface-300">
-											{book.author} · ₹{book.discountPrice}
-										</p>
-									</div>
-								</Link>
-							))}
-						</div>
-					)}
-				</div>
-
-				<ul className="flex items-center gap-1">
-					<li>
-						<Button
-							variant="ghost"
-							size="icon-sm"
-							onClick={() => setSearchOpen(true)}
-							aria-label="Search"
-						>
-							<i className="fa-solid fa-magnifying-glass text-surface-600" />
-						</Button>
-					</li>
-					<li className="relative">
-						<Link
-							to="/cart"
-							className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl text-surface-600 transition-colors hover:bg-surface-100 hover:text-surface-800 active:bg-surface-100"
-							aria-label="Cart"
-						>
-							<i className="fa-solid fa-cart-shopping text-lg" />
-						</Link>
-						{totalCartItems > 0 && (
-							<span
-								className={`absolute -right-1 -top-1 flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-surface-800 px-1.5 text-2xs font-semibold text-white ${
-									cartBump ? "animate-cart-bump" : ""
-								}`}
+									{totalCartItems > 9 ? "9+" : totalCartItems}
+								</span>
+							)}
+						</li>
+						<li className="relative">
+							<Link
+								to="/wishlist"
+								className="flex h-10 w-10 items-center justify-center rounded-xl text-surface-600 transition-colors hover:bg-surface-100 hover:text-surface-800 active:bg-surface-100 sm:h-11 sm:w-11"
+								aria-label="Wishlist"
 							>
-								{totalCartItems > 9 ? "9+" : totalCartItems}
-							</span>
-						)}
-					</li>
-					<li className="relative">
-						<Link
-							to="/wishlist"
-							className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl text-surface-600 transition-colors hover:bg-surface-100 hover:text-surface-800 active:bg-surface-100"
-							aria-label="Wishlist"
+								<i className="fa-solid fa-heart text-lg" />
+							</Link>
+							{totalWishListItems > 0 && (
+								<span className="absolute right-0.5 top-0.5 flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-surface-800 px-1.5 text-2xs font-semibold text-white">
+									{totalWishListItems > 9 ? "9+" : totalWishListItems}
+								</span>
+							)}
+						</li>
+						<AccountOptions />
+					</ul>
+				</div>
+			</nav>
+
+			{/* Mobile drawer — rendered outside <nav> so backdrop-blur doesn't trap fixed positioning */}
+			<div
+				className={`fixed inset-0 z-50 bg-surface-900/50 transition-opacity md:hidden ${
+					mobileNavOpen ? "visible opacity-100" : "invisible opacity-0 pointer-events-none"
+				}`}
+				onClick={() => setMobileNavOpen(false)}
+				aria-hidden={!mobileNavOpen}
+			/>
+			<div
+				ref={drawerRef}
+				aria-hidden={!mobileNavOpen}
+				className={`fixed left-0 top-0 z-[60] flex h-[100dvh] w-full max-w-[280px] flex-col border-r border-surface-200 bg-white shadow-large transition-transform duration-300 ease-smooth md:hidden ${
+					mobileNavOpen ? "visible translate-x-0" : "invisible -translate-x-full"
+				}`}
+			>
+				<div className="flex items-center justify-between border-b border-surface-100 p-4">
+					<NavLink to="/" className="text-lg font-semibold text-surface-900" onClick={() => setMobileNavOpen(false)}>
+						Booknook
+					</NavLink>
+					<Button variant="ghost" size="icon-sm" onClick={() => setMobileNavOpen(false)} aria-label="Close menu">
+						<i className="fa-solid fa-times" />
+					</Button>
+				</div>
+				<ul className="flex flex-col gap-1 p-4">
+					<li>
+						<NavLink
+							to="/"
+							onClick={() => setMobileNavOpen(false)}
+							className={({ isActive }) =>
+								`block rounded-xl px-4 py-3 text-sm font-medium ${
+									isActive ? "bg-surface-100 text-surface-900" : "text-surface-600"
+								}`
+							}
 						>
-							<i className="fa-solid fa-heart text-lg" />
-						</Link>
-						{totalWishListItems > 0 && (
-							<span className="absolute -right-1 -top-1 flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-surface-800 px-1.5 text-2xs font-semibold text-white">
-								{totalWishListItems > 9 ? "9+" : totalWishListItems}
-							</span>
-						)}
+							Home
+						</NavLink>
 					</li>
-					<AccountOptions />
+					<li>
+						<NavLink
+							to="/products"
+							onClick={() => setMobileNavOpen(false)}
+							className={({ isActive }) =>
+								`block rounded-xl px-4 py-3 text-sm font-medium ${
+									isActive ? "bg-surface-100 text-surface-900" : "text-surface-600"
+								}`
+							}
+						>
+							Shop
+						</NavLink>
+					</li>
 				</ul>
 			</div>
-		</nav>
+
+			{/* Search overlay — rendered outside <nav> as fixed so it spans the viewport cleanly */}
+			<div
+				aria-hidden={!searchOpen}
+				className={`fixed left-0 right-0 top-0 z-[60] flex max-h-[100dvh] min-h-[180px] flex-col items-center justify-start gap-3 overflow-y-auto border-b border-surface-200 bg-surface-900 px-3 pb-5 pt-12 shadow-large sm:justify-center sm:gap-4 sm:px-4 sm:py-6 transition-all duration-300 ${
+					searchOpen ? "visible translate-y-0 opacity-100" : "invisible -translate-y-full opacity-0 pointer-events-none"
+				}`}
+			>
+				<button
+					type="button"
+					className="absolute right-3 top-3 rounded-lg p-2 text-surface-300 hover:bg-white/10 hover:text-white sm:right-4 sm:top-4"
+					onClick={() => setSearchOpen(false)}
+					aria-label="Close search"
+				>
+					<Close />
+				</button>
+				<p className="px-6 text-center text-sm text-surface-300">What book are you in the mood for today?</p>
+				<div className="flex items-center gap-2">
+					<button
+						type="button"
+						onClick={() => {
+							setSmartSearch((s) => !s);
+							setSmartResults([]);
+						}}
+						className={`flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium transition-colors ${
+							smartSearch
+								? "bg-white text-surface-900"
+								: "border border-surface-600 text-surface-300 hover:bg-surface-800"
+						}`}
+					>
+						<AutoAwesome style={{ fontSize: 14 }} />
+						AI Mood Search {smartSearch ? "ON" : "OFF"}
+					</button>
+				</div>
+				<form onSubmit={handleSearchSubmit} className="w-full max-w-xl px-1">
+					<div className="flex rounded-xl border border-surface-600 bg-surface-800 focus-within:ring-2 focus-within:ring-accent-500">
+						<input
+							ref={searchInputRef}
+							type="search"
+							placeholder={
+								smartSearch
+									? "e.g., cozy mystery set in winter under ₹500..."
+									: "Search books by name or author..."
+							}
+							value={searchText ?? ""}
+							onChange={handleSearchChange}
+							className="min-w-0 flex-1 rounded-l-xl border-0 bg-transparent px-4 py-3 text-white placeholder-surface-400 focus:outline-none focus:ring-0"
+						/>
+						<button
+							type="submit"
+							className="shrink-0 rounded-r-xl px-4 py-3 text-surface-300 hover:bg-surface-700 hover:text-white"
+						>
+							<Search />
+						</button>
+					</div>
+				</form>
+				{smartSearch && smartLoading && (
+					<p className="text-xs text-surface-300">Searching semantically...</p>
+				)}
+				{smartSearch && !smartLoading && smartResults.length > 0 && (
+					<div className="grid w-full max-w-xl grid-cols-1 gap-2 sm:grid-cols-2">
+						{smartResults.map((book) => (
+							<Link
+								key={book._id}
+								to={`/products/${book._id}`}
+								onClick={() => setSearchOpen(false)}
+								className="flex items-center gap-3 rounded-xl bg-surface-800 p-2.5 text-left transition-colors hover:bg-surface-700"
+							>
+								<img
+									src={book.coverImg}
+									alt={book.title}
+									className="h-12 w-9 shrink-0 rounded object-cover"
+								/>
+								<div className="min-w-0">
+									<p className="truncate text-xs font-semibold text-white">{book.title}</p>
+									<p className="truncate text-2xs text-surface-300">
+										{book.author} · ₹{book.discountPrice}
+									</p>
+								</div>
+							</Link>
+						))}
+					</div>
+				)}
+			</div>
+		</>
 	);
 };
 

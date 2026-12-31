@@ -1,22 +1,21 @@
-import React, { useEffect } from "react";
+import { useEffect, useRef } from "react";
 
 const useOutsideClick = (ref, handler) => {
-	const handleOutsideClick = (event) => {
-		if (!ref || !ref.current) return;
-		if (
-			(ref.current && ref.current === event.target) ||
-			ref.current.contains(event.target)
-		) {
-			return;
-		}
-
-		handler();
-	};
+	const handlerRef = useRef(handler);
+	handlerRef.current = handler;
 
 	useEffect(() => {
+		const handleOutsideClick = (event) => {
+			if (!ref || !ref.current) return;
+			if (ref.current === event.target || ref.current.contains(event.target)) {
+				return;
+			}
+			handlerRef.current();
+		};
+
 		document.addEventListener("click", handleOutsideClick);
-		() => document.removeEventListener("click", handleOutsideClick);
-	}, []);
+		return () => document.removeEventListener("click", handleOutsideClick);
+	}, [ref]);
 };
 
 export { useOutsideClick };

@@ -12,6 +12,7 @@ function App() {
 	const { logoutUser } = useAuth();
 	const navigate = useNavigate();
 	const [showScrollTop, setShowScrollTop] = useState(false);
+	const hasMobileStickyBar = /^\/products\/[^/]+/.test(location.pathname);
 
 	useEffect(() => {
 		return setUnauthorizedHandler(() => {
@@ -35,7 +36,11 @@ function App() {
 			<Button
 				variant="secondary"
 				size="icon"
-				className={`fixed bottom-6 right-4 z-30 min-h-[44px] min-w-[44px] rounded-full shadow-medium transition-all duration-200 hover:bg-surface-200 sm:bottom-6 sm:right-6 ${
+				className={`fixed right-4 z-30 min-h-[44px] min-w-[44px] rounded-full shadow-medium transition-all duration-200 hover:bg-surface-200 sm:right-6 ${
+					hasMobileStickyBar
+						? "bottom-[calc(6rem+env(safe-area-inset-bottom))] lg:bottom-6"
+						: "bottom-6"
+				} ${
 					showScrollTop
 						? "translate-y-0 opacity-100"
 						: "pointer-events-none translate-y-3 opacity-0"

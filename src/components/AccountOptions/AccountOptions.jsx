@@ -41,7 +41,7 @@ const AccountOptions = () => {
 					e.stopPropagation();
 					setOpen((o) => !o);
 				}}
-				className="flex h-10 w-10 items-center justify-center rounded-xl text-surface-600 transition-colors hover:bg-surface-100 hover:text-surface-800"
+				className="flex h-9 w-9 items-center justify-center rounded-xl text-surface-600 transition-colors hover:bg-surface-100 hover:text-surface-800 sm:h-10 sm:w-10"
 				aria-label="Account menu"
 				aria-expanded={open}
 			>

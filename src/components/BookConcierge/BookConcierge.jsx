@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { AutoAwesome, Close, Send } from "@mui/icons-material";
 import { getAiRecommendations, postToCart } from "services";
 import { useAuth, useCart } from "contexts";
@@ -26,6 +26,8 @@ const BookConcierge = () => {
 	const { cartState: { cartItems }, cartDispatch } = useCart();
 	const { showToast } = useToast();
 	const navigate = useNavigate();
+	const location = useLocation();
+	const hasMobileStickyBar = /^\/products\/[^/]+/.test(location.pathname);
 
 	useEffect(() => {
 		const handleOpen = () => setOpen(true);
@@ -91,10 +93,14 @@ const BookConcierge = () => {
 				type="button"
 				onClick={() => setOpen(true)}
 				aria-label="Open AI Book Concierge"
-				className="fixed bottom-20 right-4 z-40 flex items-center gap-2 rounded-full bg-surface-900 px-4 py-3 text-sm font-medium text-white shadow-large transition-transform hover:scale-105 hover:bg-surface-800 sm:bottom-20 sm:right-6"
+				className={`fixed right-4 z-40 flex items-center gap-1.5 rounded-full bg-surface-900 px-3.5 py-2.5 text-xs font-medium text-white shadow-large transition-transform hover:scale-105 hover:bg-surface-800 sm:right-6 sm:gap-2 sm:px-4 sm:py-3 sm:text-sm ${
+					hasMobileStickyBar
+						? "bottom-[calc(9.5rem+env(safe-area-inset-bottom))] lg:bottom-20"
+						: "bottom-20"
+				}`}
 			>
 				<AutoAwesome fontSize="small" />
-				<span className="hidden sm:inline">Ask AI</span>
+				<span>Ask AI</span>
 			</button>
 
 			{open && (
@@ -228,16 +234,16 @@ const BookConcierge = () => {
 								e.preventDefault();
 								handleSubmit();
 							}}
-							className="flex items-center gap-2 border-t border-surface-200 bg-white p-3"
+							className="flex items-center gap-2 border-t border-surface-200 bg-white p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:pb-3"
 						>
 							<input
 								type="text"
 								value={query}
 								onChange={(e) => setQuery(e.target.value)}
 								placeholder="e.g., mystery set on a train under ₹400"
-								className="flex-1 rounded-xl border border-surface-200 bg-surface-50 px-3.5 py-2.5 text-sm text-surface-900 placeholder-surface-400 focus:border-surface-400 focus:outline-none"
+								className="min-w-0 flex-1 rounded-xl border border-surface-200 bg-surface-50 px-3.5 py-2.5 text-sm text-surface-900 placeholder-surface-400 focus:border-surface-400 focus:outline-none"
 							/>
-							<Button type="submit" size="icon" disabled={loading || !query.trim()} aria-label="Ask AI">
+							<Button type="submit" size="icon" className="shrink-0" disabled={loading || !query.trim()} aria-label="Ask AI">
 								<Send fontSize="small" />
 							</Button>
 						</form>

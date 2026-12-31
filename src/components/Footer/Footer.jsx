@@ -71,7 +71,7 @@ const Footer = () => {
 					<FooterLinks links={quickLinks} />
 				</FooterSection>
 
-				<FooterSection title="Visit" className="hidden items-center sm:flex lg:items-start">
+				<FooterSection title="Visit" className="items-center text-center lg:items-start lg:text-left">
 					<address className="not-italic text-sm leading-relaxed text-surface-600">
 						Royal Industrial Estate,
 						<br />

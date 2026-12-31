@@ -1,17 +1,18 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 
 const useMedia = (mediaQuery) => {
-	const mediaQueryList = window.matchMedia(mediaQuery);
 	const [mediaQueryMatch, setMediaQueryMatch] = useState(
-		mediaQueryList.matches
+		() => window.matchMedia(mediaQuery).matches
 	);
 
 	useEffect(() => {
-		const handler = () => setMediaQueryMatch(mediaQueryList.matches);
+		const mediaQueryList = window.matchMedia(mediaQuery);
+		const handler = (event) => setMediaQueryMatch(event.matches);
 
+		setMediaQueryMatch(mediaQueryList.matches);
 		mediaQueryList.addEventListener("change", handler);
 		return () => mediaQueryList.removeEventListener("change", handler);
-	}, []);
+	}, [mediaQuery]);
 
 	return mediaQueryMatch;
 };
