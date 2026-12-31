@@ -1,10 +1,12 @@
 import "./index.css";
-import { Navbar, Footer, BookConcierge } from "./components";
-import { Routes } from "./routes/WebsiteRoutes";
-import { useAuth } from "contexts";
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { Button } from "./components/ui";
+import { Navbar } from "components/Navbar";
+import { Footer } from "components/Footer";
+import { BookConcierge } from "components/BookConcierge";
+import { Button } from "components/ui";
+import { Routes } from "routes";
+import { useAuth } from "contexts/auth";
 import { setUnauthorizedHandler } from "services/api";
 
 function App() {

@@ -1,29 +1,23 @@
-import {
-	ProductProvider,
-	FilterProvider,
-	AuthProvider,
-	CartProvider,
-	WishListProvider,
-	AddressProvider,
-	OrdersProvider,
-} from "contexts/";
+import { AuthProvider } from "contexts/auth";
+import { AddressProvider } from "contexts/address";
+import { OrdersProvider } from "contexts/orders";
+import { WishListProvider } from "contexts/wishlist";
+import { CartProvider } from "contexts/cart";
+import { FilterProvider } from "contexts/filters";
+import { ProductProvider } from "contexts/products";
 
-const StateProvider = ({ children }) => {
-	return (
-		<AuthProvider>
-			<AddressProvider>
-				<OrdersProvider>
-					<WishListProvider>
-						<CartProvider>
-							<FilterProvider>
-								<ProductProvider>{children}</ProductProvider>
-							</FilterProvider>
-						</CartProvider>
-					</WishListProvider>
-				</OrdersProvider>
-			</AddressProvider>
-		</AuthProvider>
-	);
-};
-
-export { StateProvider };
+export const StateProvider = ({ children }) => (
+	<AuthProvider>
+		<AddressProvider>
+			<OrdersProvider>
+				<WishListProvider>
+					<CartProvider>
+						<FilterProvider>
+							<ProductProvider>{children}</ProductProvider>
+						</FilterProvider>
+					</CartProvider>
+				</WishListProvider>
+			</OrdersProvider>
+		</AddressProvider>
+	</AuthProvider>
+);

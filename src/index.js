@@ -1,10 +1,9 @@
 import React from "react";
 import ReactDOM from "react-dom";
-import App from "./App";
 import { BrowserRouter as Router } from "react-router-dom";
+import App from "./App";
 import { StateProvider } from "./StateProvider";
-import ToastPortal from "ToastPortal";
-import ModalPortal from "ModalPortal";
+import { ModalPortal, ToastPortal } from "./Portals";
 
 ReactDOM.render(
 	<React.StrictMode>
