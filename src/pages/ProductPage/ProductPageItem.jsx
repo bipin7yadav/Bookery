@@ -131,7 +131,7 @@ const ProductPageItem = () => {
 	const outOfStock = !inStock;
 
 	return (
-		<main className="main-content page-section pb-24 lg:pb-16">
+		<main className="main-content page-section pb-28 lg:pb-16">
 			<div className="page-container">
 				<div className="mx-auto w-full max-w-5xl min-w-0 animate-fade-in">
 					<div className="flex flex-col gap-6 sm:gap-8 lg:flex-row lg:gap-12">
@@ -225,21 +225,23 @@ const ProductPageItem = () => {
 								</li>
 							</ul>
 
-							<div className="mt-6 hidden flex-wrap items-center gap-3 sm:mt-8 lg:flex">
+							<div className="mt-6 flex flex-wrap items-center gap-3 sm:mt-8">
 								<Button
 									variant={inCart ? "secondary" : "primary"}
 									size="lg"
 									disabled={busy || outOfStock}
 									onClick={addToCart}
+									className="hidden lg:inline-flex"
 								>
 									{outOfStock ? "Out of Stock" : inCart ? "Go to Cart" : "Add to Cart"}
 									<ShoppingCart className="ml-2" fontSize="small" />
 								</Button>
 								<Button
 									as={Link}
-									to={`/ask-book?book=${encodeURIComponent(title)}&author=${encodeURIComponent(author)}`}
+									to={`/ask-book?book=${encodeURIComponent(title || "")}&author=${encodeURIComponent(author || "")}`}
 									variant="outline"
 									size="lg"
+									className="w-full lg:w-auto"
 								>
 									<AutoAwesome fontSize="small" className="mr-1.5" />
 									Ask AI about this book
@@ -315,23 +317,32 @@ const ProductPageItem = () => {
 			</div>
 
 			{/* Mobile sticky Add-to-Cart bar */}
-			<div className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-4 border-t border-surface-200 bg-white/95 px-4 py-3 shadow-large backdrop-blur-sm lg:hidden">
+			<div className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-3 border-t border-surface-200 bg-white/95 px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-large backdrop-blur-sm lg:hidden">
 				<div className="min-w-0">
 					<p className="truncate text-xs text-surface-500">{title}</p>
 					<p className="text-base font-semibold text-surface-900">
 						{formatPrice(sellingPrice)}
 					</p>
 				</div>
-				<Button
-					variant={inCart ? "secondary" : "primary"}
-					size="md"
-					disabled={busy || outOfStock}
-					onClick={addToCart}
-					className="shrink-0"
-				>
-					{outOfStock ? "Out of Stock" : inCart ? "Go to Cart" : "Add to Cart"}
-					<ShoppingCart className="ml-1.5" fontSize="small" />
-				</Button>
+				<div className="flex shrink-0 items-center gap-2">
+					<Link
+						to={`/ask-book?book=${encodeURIComponent(title || "")}&author=${encodeURIComponent(author || "")}`}
+						aria-label="Ask AI about this book"
+						className="flex h-10 w-10 items-center justify-center rounded-xl border border-surface-200 bg-white text-surface-700 shadow-soft transition-colors hover:bg-surface-50"
+					>
+						<AutoAwesome fontSize="small" />
+					</Link>
+					<Button
+						variant={inCart ? "secondary" : "primary"}
+						size="md"
+						disabled={busy || outOfStock}
+						onClick={addToCart}
+						className="shrink-0"
+					>
+						{outOfStock ? "Out of Stock" : inCart ? "Go to Cart" : "Add to Cart"}
+						<ShoppingCart className="ml-1.5" fontSize="small" />
+					</Button>
+				</div>
 			</div>
 		</main>
 	);

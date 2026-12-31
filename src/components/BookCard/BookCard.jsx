@@ -90,7 +90,7 @@ const BookCard = ({
 								onQuickView(book);
 							}}
 							aria-label={`Quick view ${title}`}
-							className="hidden h-9 w-9 items-center justify-center rounded-xl bg-white/90 text-surface-600 opacity-0 shadow-soft backdrop-blur-sm transition-all hover:bg-white hover:text-surface-900 group-hover:opacity-100 sm:flex"
+							className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/90 text-surface-600 opacity-100 shadow-soft backdrop-blur-sm transition-all hover:bg-white hover:text-surface-900 sm:opacity-0 sm:group-hover:opacity-100"
 						>
 							<VisibilityOutlined style={{ fontSize: 18 }} />
 						</button>

@@ -487,9 +487,9 @@ const AskBook = () => {
 												value={followUp}
 												onChange={(e) => setFollowUp(e.target.value)}
 												placeholder={`Ask anything about "${dossier.title}"...`}
-												className="flex-1 rounded-xl border border-surface-200 bg-surface-50 px-4 py-2.5 text-sm text-surface-900 focus:border-surface-400 focus:outline-none"
+												className="min-w-0 flex-1 rounded-xl border border-surface-200 bg-surface-50 px-4 py-2.5 text-sm text-surface-900 focus:border-surface-400 focus:outline-none"
 											/>
-											<Button type="submit" disabled={explorerLoading || !followUp.trim()}>
+											<Button type="submit" className="shrink-0" disabled={explorerLoading || !followUp.trim()}>
 												<Send fontSize="small" />
 											</Button>
 										</form>

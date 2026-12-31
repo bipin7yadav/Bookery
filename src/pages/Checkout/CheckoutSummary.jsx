@@ -80,9 +80,9 @@ const CheckoutSummary = () => {
 			</h3>
 			<div className="mb-6 space-y-2 border-b border-surface-100 pb-4">
 				{checkoutData?.items?.map((item) => (
-					<div key={item.id} className="flex justify-between text-sm">
-						<span className="text-surface-700">{item.title}</span>
-						<span className="text-surface-500">Qty: {item.qty}</span>
+					<div key={item.id} className="flex justify-between gap-3 text-sm">
+						<span className="min-w-0 text-surface-700">{item.title}</span>
+						<span className="shrink-0 text-surface-500">Qty: {item.qty}</span>
 					</div>
 				))}
 			</div>
